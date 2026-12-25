@@ -1,0 +1,12 @@
+{
+  "name": "matcha-machine",
+  "private": true,
+  "description": "Tests that run the real Pico firmware on an emulated chip, and tools for the browser simulator",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test:devices": "node --test \"tests/emulator/devices/*.test.mjs\"",
+    "test:emulator": "node --test \"tests/emulator/*.test.mjs\""
+  },
+  "devDependencies": { "rp2040js": "1.4.4" }
+}
