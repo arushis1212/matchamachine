@@ -52,10 +52,10 @@ WebAssembly was tried once with a throwaway file. `clang++ --target=wasm32-wasi 
 | Existing machines and what owners say | Done: `docs/research/products-and-users.md` |
 | Food contact, hygiene and cleaning | Done: `docs/research/food-contact-and-cleaning.md` |
 | Matcha as a powder: flow, dosing, storage | Done: `docs/research/powder-handling.md` |
-| Patents and open-source builds | Stopped partway, nothing saved |
-| Preparation science: recipe, foam, taste | Stopped partway, nothing saved |
-| Heating, pumps and electrical safety | Stopped partway, nothing saved |
-| Whisk motion, speed, torque and noise | Stopped partway, nothing saved |
+| Whisk motion, speed, torque and noise | Done: `docs/research/whisk-mechanism.md` |
+| Patents and open-source builds | Stopped partway, no notes. Pages already opened are in `docs/research/unfinished-tracks-sources.md` |
+| Preparation science: recipe, foam, taste | Same as above |
+| Heating, pumps and electrical safety | Same as above |
 
 **None of it has been fact-checked.** A second pass, in which two reviewers reopen the sources behind the numbers the
 design depends on, was planned but never ran. The notes mark which sources were opened and which were only seen in
@@ -74,6 +74,8 @@ Claude Code workflow script, but it also reads as a plain list of questions.
   supported doser is a stirred hopper feeding a small screw. Pushing powder through a mesh came second.
 - A cheap 1 kg load cell can resolve 0.1 g, but it drifts with temperature and creeps after the bowl lands. Hanging the
   hopper on the load cell instead is worth trying.
+- For the whisk, the notes back a multi-wire steel head 35 to 45 mm wide on a small 12 V DC motor (RS-385 class), set off
+  centre and reversing every 1 to 3 seconds: slow to wet the powder, 1,500 to 2,500 rpm for 15 to 25 seconds, then slow.
 - Buy the hot and wet parts in stainless steel, glass or silicone. 3D print only the structure and covers.
 - Heat only what one drink needs, store the water cold, and let the hot path drain.
 - Bamboo needs hand care and slow drying, so it does not suit a machine that rinses itself. Use a steel or moulded whisk.
@@ -89,8 +91,8 @@ These were the first agent's ideas, not decisions. The research that would test 
   the fast whisk. That keeps steam away from the powder.
 - Everything in the machine runs on 24 V from a bought power supply, with no mains wiring inside. The cost is speed:
   heating 60 g from 20 to 85 °C takes 16 kJ, so 80 s at 200 W before any losses.
-- The whisk motor reverses several times a second, like a wrist, instead of spinning. This was planned around a real
-  bamboo whisk, which the food-contact notes argue against, so the whisk itself needs rethinking.
+- A stepper motor swings a real bamboo whisk back and forth several times a second, like a wrist. The finished research
+  points the other way: a steel head on a DC motor, as described above.
 - A heater cut-off that works without the software: a relay, a thermostat and a one-shot thermal fuse.
 
 ## A control board that seems to fit
@@ -128,7 +130,7 @@ fused 24 V input, two heater outputs and two thermistor inputs. These notes come
 
 ## The plan from here
 
-1. Finish the remaining research tracks and run the fact-check.
+1. Finish the three remaining research tracks and run the fact-check.
 2. Choose a design and write down why, with the numbers.
 3. Finish the kettle, then simulate the rest of the machine: pumps, powder, scale and whisk.
 4. Write the brewing sequence and the safety supervisor, then the Pico layer.
