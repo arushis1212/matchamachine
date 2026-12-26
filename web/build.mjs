@@ -16,7 +16,7 @@ for (const [i, name] of scenarios.entries()) {
   assert.equal(r.meets, i === 0, name);
   assert.ok(csvRow(r.last)[2], 'Missing fault label for '+name);
   if (!i) {
-    assert.equal(r.end,265480);
+    assert.equal(r.end,265680);
     assert.ok(Math.abs(r.last[3]-1.9776)<0.0001 && Math.abs(r.last[4]-59.94)<0.0001);
   }
   results.push([name,r.end,r.meets,csvRow(r.last)].join(','));

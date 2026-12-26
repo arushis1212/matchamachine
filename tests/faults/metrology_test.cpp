@@ -77,3 +77,92 @@ TEST_CASE("cold recipe needs chilled input and a physically separate heat inhibi
     CHECK(m.ms > 80000);
   }
 }
+
+TEST_CASE("a frozen sample clock cannot extend a heat demand") {
+  sim::Machine m{};
+  for (int n=0; n<10000; ++n) { sim::tick(m); }
+  REQUIRE(m.control.out.heat > 0);
+  m.ms = m.control.previous;
+  sim::tick(m);
+  CHECK(m.control.fault == matcha::Fault::Time);
+  CHECK(m.appliedDuty == 0);
+}
+
+TEST_CASE("late powder must be caught before heat or valve release") {
+  for (auto when : {matcha::Stage::Fill, matcha::Stage::Coast}) {
+    sim::Machine m{};
+    while (m.control.stage < when && m.ms < 430000) { sim::tick(m); }
+    REQUIRE(m.control.stage == when);
+    m.chargeG -= 0.15;
+    m.powderG += 0.15;
+    while (m.control.stage < matcha::Stage::Done && m.ms < 430000) { sim::tick(m); }
+    CHECK(m.control.fault == matcha::Fault::MassMismatch);
+    CHECK(m.deliveredG == 0);
+    if (when == matcha::Stage::Fill) { CHECK(m.kettle.heatInJ == 0); }
+  }
+}
+
+TEST_CASE("outlet observations cover the closing tail and delayed final samples") {
+  for (double delay : {0.0, 0.20}) {
+    sim::Settings s{};
+    s.valveCloseS = delay;
+    auto m = sim::create(s);
+    while (m.control.stage < matcha::Stage::VerifyPour && m.ms < 430000) { sim::tick(m); }
+    REQUIRE(m.control.stage == matcha::Stage::VerifyPour);
+    m.failure = sim::Failure::StreamLost;
+    sim::tick(m);
+    CHECK(m.control.fault == matcha::Fault::Stream);
+    CHECK(m.isolated);
+  }
+}
+
+TEST_CASE("removing the cup counts residual valve discharge outside the cup") {
+  sim::Settings s{};
+  s.valveCloseS = 0.25;
+  auto m = run(s, sim::Failure::CupRemoved);
+  for (int i=0; i<50; ++i) { sim::tick(m); }
+  CHECK(m.missedCupG == doctest::Approx(1.5));
+  CHECK(m.deliveredG + m.missedCupG + m.kettle.waterG + m.supplyG == doctest::Approx(120));
+}
+
+TEST_CASE("chilled operation relies on an independent open heat circuit even with a short") {
+  sim::Settings s{};
+  s.cold = true;
+  s.inletC = 8;
+  auto m = run(s, sim::Failure::StuckOn);
+  CHECK(m.coldInhibitTested);
+  CHECK(m.kettle.heatInJ == 0);
+  CHECK(m.control.stage == matcha::Stage::Done);
+}
+
+TEST_CASE("the endpoint must arrive at a plausible time and stay asserted") {
+  for (auto stage : {matcha::Stage::Lower, matcha::Stage::Raise}) {
+    for (bool early : {true, false}) {
+      sim::Machine m{};
+      while (m.control.stage < stage && m.ms < 430000) { sim::tick(m); }
+      REQUIRE(m.control.stage == stage);
+      const bool down = stage == matcha::Stage::Lower;
+      sim::tick(m);
+      if (early) { m.liftMm = down ? 0 : 70; }
+      else {
+        while (m.control.stage == stage && (down ? m.liftMm>0 : m.liftMm<70)) { sim::tick(m); }
+        sim::tick(m);
+        CHECK(m.control.out.lift == 0);
+        CHECK(m.control.stage == stage);
+        m.liftMm = 35;
+      }
+      sim::tick(m);
+      CHECK(m.control.fault == matcha::Fault::Lift);
+      CHECK(m.isolated);
+    }
+  }
+}
+
+TEST_CASE("another biased instrument can conceal poor stream delivery") {
+  sim::Settings s{};
+  s.lineLossC = 6;
+  s.streamBiasC = 5;
+  auto m = run(s);
+  CHECK(m.control.stage == matcha::Stage::Done);
+  CHECK(m.maximumStreamC < 78);
+}

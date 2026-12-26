@@ -50,7 +50,7 @@ def verify():
     assert all(int(r["ms"]) - int(r["terminal_ms"]) == 5000 for r in cases)
     sensitivity = {r["case"]: r for r in records("sensitivity.csv")}
     assert len(sensitivity) == 11
-    assert sensitivity["shell only"]["terminal_s"] == "293.36"
+    assert sensitivity["shell only"]["terminal_s"] == "293.56"
     assert sensitivity["shell area scaled bond"]["result"] == "fault"
     for case in ("positive dose drift", "negative dose drift"):
         assert sensitivity[case]["result"] == "fault" and sensitivity[case]["fault_id"] == "15"

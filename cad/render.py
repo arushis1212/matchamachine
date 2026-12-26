@@ -89,7 +89,7 @@ def render(data, w,h, scale, eye, center, up=0, omit=()):
         layer=np.zeros_like(img)
         draw(pts,tri,shade,d,layer)
         mask=d>depth
-        weight=.20
+        weight=.12
         factor=alpha[mask,None]/255
         img[mask]=(layer[mask]*weight+img[mask]*(1-weight)*factor)/(weight+(1-weight)*factor)
         alpha[mask]=255*(weight+(1-weight)*factor[:,0])
@@ -113,7 +113,7 @@ def sheet(data):
             line([(a-9,b+9),(a+9,b-9)],w=3)
         label((x+x2)//2 if x!=x2 else x+19,(y+y2)//2-11 if y==y2 else (y+y2)//2,
               text,26,True,grey,'ms' if y==y2 else 'lm')
-    label(90,62,"MATCHA   /   01",28,True,orange)
+    label(90,62,"MATCHA   /   03",28,True,orange)
     label(90,113,"Single-cup brewer",78,True)
     label(2510,65,"MECHANICAL STUDY     /     MILLIMETRES",25,True,grey,'ra')
     label(2510,135,"Concept only   ·   Do not fabricate from this sheet",29,False,ink,'ra')
@@ -124,24 +124,29 @@ def sheet(data):
     canvas.paste('#253428',(0,0,*canvas.size),shadow.filter(ImageFilter.GaussianBlur(40)))
     def place(im,x,y):
         canvas.paste(im,(x,y),im)
-    place(render(data,1510,1290,2.92,(.55,-1,.45),(0,22,145),up=70),45,251)
+    place(render(data,1510,1290,2.80,(.55,-1,.45),(0,22,149),up=70),45,251)
     line([(1550,304),(1550,1500)],'#c7d2c9',2)
     label(1620,302,'01   /   FRONT ELEVATION',25,True,orange)
-    place(render(data,820,820,2.10,(0,-1,0),(0,0,146)),1610,346)
+    place(render(data,820,820,2.10,(0,-1,0),(0,0,149)),1610,346)
     ruler(1674,1157,2366,1157,'330')
-    ruler(2390,401,2390,1111,'338')
-    label(1620,1190,'02   /   CUP SECTION',25,True,orange)
+    ruler(2390,395,2390,1117,'344')
+    label(1620,1190,'02   /   CUP SECTION      ·      144 ACROSS GRIPS',25,True,orange)
     def p(x,z): return 1855+4*x,1520-4*z
     line([p(-40,60),p(-40,0),p(40,0),p(40,60)],ink,8)
+    for side in (-1,1):
+        line([p(side*41,33),p(side*46,33)],ink,28)
+        x1,x2=sorted((1855+4*side*45,1855+4*side*72))
+        d.rounded_rectangle((x1,1356,x2,1420),radius=10,fill='#577658')
+        line([p(side*69,26),p(side*69,21)],'#577658',22)
     line([p(-39,12),p(39,12)],'#729680',4)
     line([p(0,60),p(0,10)],grey,9)
     d.rounded_rectangle([p(-20,10.6),p(20,5)],radius=10,fill=orange)
     ruler(1695,1580,2015,1580,'Ø80')
-    ruler(2048,1280,2048,1520,'60')
+    label(1855,1255,'60 deep',23,True,grey,'ms')
     for j,(term,val) in enumerate([("Head Ø","40"),("Rear offset","8"),("Floor gap","5"),("Travel","70"),("Rim clear","15")]):
         label(2180,1290+j*54,term,25,False,grey)
         label(2500,1290+j*54,val,26,True,ink,'ra')
-    label(90,1530,'FILL POSITION',25,True,orange)
+    label(90,1530,'FILL POSITION     /     TRANSPARENT GUARDS',25,True,orange)
     label(90,1587,'Screened powder at left    /    Raised whisk at centre    /    Gravity outlet at right',27,False,ink)
     label(2510,1640,'Front view shows the head down.   Footprint with pan 330 × 252.',24,False,grey,'ra')
     canvas.save(m.OUT/'overview.png', optimize=True)

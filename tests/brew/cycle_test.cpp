@@ -20,6 +20,8 @@ void brew(sim::Machine& m) {
 void checkResult(const sim::Machine& m) {
   CAPTURE(m.control.fault); CAPTURE(m.ms); CAPTURE(m.kettle.waterC);
   REQUIRE(m.control.stage == Stage::Done);
+  CHECK(m.dispensedG + m.chargeG == doctest::Approx(6));
+  CHECK(m.powderG + m.retainedG + m.pendingG == doctest::Approx(m.dispensedG));
   CHECK(m.powderG >= 1.9);
   CHECK(m.powderG <= 2.1);
   CHECK(m.deliveredG >= 58);

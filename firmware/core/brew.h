@@ -32,8 +32,8 @@ struct Control {
   Stage stage = Stage::Idle;
   Fault fault = Fault::None;
   Demands out{};
-  std::uint32_t entered{}, previous{}, started{}, badSpeedMs{};
-  bool cold{}, streamSeen{};
+  std::uint32_t entered{}, previous{}, started{}, badSpeedMs{}, lastOpenMs{}, endpointMs{};
+  bool cold{}, streamSeen{}, atEndpoint{};
   float cassetteTare{}, cassetteLoss{};
   float tare{}, dose{}, initialC{}, filledG{}, energyJ{}, pouredG{};
 };

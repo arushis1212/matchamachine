@@ -8,7 +8,7 @@ A countertop prototype that measures loose matcha, heats a small batch of water 
 
 ## Try a brew
 
-Download [simulator.html](https://raw.githubusercontent.com/arushis1212/matchamachine/main/docs/simulator.html) and open the saved file in a modern browser with WebAssembly enabled. Everything runs locally. Select **Replay**, jump to a stage or export the full trace as CSV. Change the vessel to **238 g CAD shell**, then **CAD · narrow bond** to see why heater contact matters. Try **Valve stuck open** to see what happens after power is cut.
+Download [simulator.html](https://raw.githubusercontent.com/arushis1212/matchamachine/main/docs/simulator.html) and open the saved file in a modern browser with WebAssembly enabled. Everything runs locally. Select **Replay**, jump to a stage or export the full trace as CSV. Select **Chilled** for an 8 °C inlet with the heater disabled. In the hot recipe, change the vessel to **238 g CAD shell**, then **CAD · narrow bond** to see why heater contact matters. Try **Valve stuck open** to see what happens after power is cut.
 
 ## What passed and what failed
 
@@ -16,19 +16,20 @@ The [reference recipe](docs/research/preparation-science.md) uses 2 g sifted mat
 
 | Virtual test | Result |
 |---|---|
-| 90 g reference shell | 265.48 s, 1.978 g tea, 59.94 g water, 80.11 °C mean stream |
-| Estimated 238 g CAD shell, unchanged heat transfer | 293.36 s, 32.22 kJ heater input |
+| 90 g reference shell | 265.68 s, 1.978 g tea, 59.94 g water, 80.11 °C mean stream |
+| Estimated 238 g CAD shell, unchanged heat transfer | 293.56 s, 32.22 kJ heater input |
 | CAD shell, heat transfer scaled to the narrow contact area | Heater fault before pouring |
-| Scale shifts by +0.15 g | Controller accepts 1.826 g, outside the dose target |
+| Single scale shifts by ±0.15 g | Stops before filling. Coordinated shifts can still hide a 1.826 g dose |
+| Chilled water with the CAD shell and narrow bond | 95.52 s, 12.51 °C mean stream, zero heater input |
 | 64 operating combinations | All met modeled delivery goals within the tested range |
-| 24 injected faults | All latched off commands. A jammed valve still discharged almost 80 g |
+| 27 injected faults | All latched off commands. A jammed valve still discharged almost 80 g |
 
 See [results and limitations](docs/RESULTS.md), [fault scenarios](docs/scenarios.csv) and [sensitivity study](docs/sensitivity.csv). The heater interface, protective chain and metrology remain open engineering problems. Do not fabricate a powered appliance from this concept.
 
 ## Engineering package
 
 - [Seven research tracks and fact-checks](docs/research/README.md) cover products, prior art, preparation, powders, whisking, heating and hygiene. Unverified claims are excluded from requirements.
-- [Mechanical study](cad/README.md) includes parametric CadQuery sources, STEP, dry-fit cable cover STLs and [clearance results](cad/clearance.txt). Envelope with catch pan is 330 × 252 × 338 mm.
+- [Mechanical study](cad/README.md) includes parametric CadQuery sources, STEP, dry-fit cable cover STLs and [clearance results](cad/clearance.txt). Envelope with catch pan is 330 × 252 × 344 mm.
 - [Hardware review](docs/HARDWARE.md), [functional wiring diagram](docs/wiring.svg) and [37-line parts list](docs/bom.csv). The $2,883.95 planning total includes $2,756 in unquoted allowances. It is not a purchase quote.
 - [C++17 controller](firmware/core/brew.cpp), [plant model](sim/machine.cpp) and [Pico diagnostics](firmware/pico/main.cpp). No actuator outputs are connected in the diagnostic image.
 - [Bench protocol](docs/BENCH.md) and [blank trial log](docs/trials.csv) separate future measurements from simulation output.
@@ -54,4 +55,4 @@ npm run test:emulator
 python3 tools/check_package.py
 ```
 
-The emulator downloads and checksum-checks the Raspberry Pi boot ROM on first run. It runs a watchdog test and a diagnostic Pico binary with a pulse-level simulated HX711. Two GPIO readings are checked separately from the accelerated closed-loop simulation. No flashing is required. See [CAD instructions](cad/README.md#reproduce) for separate Python dependencies and [handoff](HANDOFF.md) for remaining work.
+The emulator downloads and checksum-checks the Raspberry Pi boot ROM on first run. It runs a watchdog test and a diagnostic Pico binary with three pulse-level HX711 models. Six signed readings are checked separately from the accelerated closed-loop simulation. No flashing is required. See [CAD instructions](cad/README.md#reproduce) for separate Python dependencies and [handoff](HANDOFF.md) for remaining work.

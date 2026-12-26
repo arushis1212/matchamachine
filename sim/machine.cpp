@@ -101,7 +101,11 @@ void tick(Machine& m) {
   double duty = static_cast<double>(o.heat);
   if (f == Failure::NoHeat) { duty = 0; }
   if (f == Failure::HeaterWeak) { duty *= 0.35; }
-  if (f == Failure::StuckOn && m.kettle.heatInJ > 1000) { duty = 1; }
+  if (f == Failure::StuckOn && (s.cold || m.kettle.heatInJ > 1000)) { duty = 1; }
+  if (s.cold && duty > 0) {
+    m.coldInhibitTested = true;
+    duty = 0;  // independent open heat branch in chilled mode, idealized
+  }
   // Idealized independent disconnect. This assumes the protective circuit actually opens.
   if (!in.chainOk || !in.cupPresent || m.control.stage == Stage::Fault ||
       m.control.stage == Stage::Done ||
@@ -137,6 +141,7 @@ void tick(Machine& m) {
   const double drain = f != Failure::Blocked ? std::min(s.valveGps * openTime, m.kettle.waterG) : 0;
   auto& sample = m.streamHistory[(m.ms / 10) % m.streamHistory.size()];
   sample = 0;
+  if (!m.cupPresent) { m.missedCupG += drain; }
   if (drain > 0 && m.cupPresent) {
     const double stream = m.kettle.waterC + std::clamp(s.roomC - m.kettle.waterC, -s.lineLossC, s.lineLossC);
     sample = stream;
@@ -146,7 +151,7 @@ void tick(Machine& m) {
     m.maximumStreamC = std::max(m.maximumStreamC, stream);
   }
   const bool dry = f == Failure::Dry && m.control.stage == Stage::Heat && m.kettle.heatInJ > 1000;
-  m.appliedDuty = enabled && !s.cold ? duty : 0;
+  m.appliedDuty = enabled ? duty : 0;
   m.kettle = stepKettle(m.kettle, {m.appliedDuty, fill / DT, s.inletC,
                         dry ? m.kettle.waterG / DT : drain / DT, s.roomC}, s.thermal, DT);
   m.peakWallC = std::max(m.peakWallC, m.kettle.wallC);

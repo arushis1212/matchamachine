@@ -32,8 +32,8 @@ struct Machine {
   std::array<double, 10> streamHistory{};
   double supplyG = 120, powderG{}, pendingG{}, deliveredG{}, streamHeat{}, liftMm = 70;
   double rpm{}, peakWallC{}, peakWaterC{}, minimumStreamC = 200, maximumStreamC{};
-  double closingS{}, scaleOffsetG{}, appliedDuty{}, spilledG{};
-  bool isolated{}, hotClosed = true, dryClosed = true, cupPresent = true;
+  double closingS{}, scaleOffsetG{}, appliedDuty{}, spilledG{}, missedCupG{};
+  bool coldInhibitTested{}, isolated{}, hotClosed = true, dryClosed = true, cupPresent = true;
 };
 Machine create(const Settings& settings);
 void tick(Machine& machine);

@@ -2,6 +2,7 @@
 import struct
 from collections import Counter
 import machine as m
+import motion
 from itertools import combinations
 from math import pi
 import cadquery as cq
@@ -67,6 +68,9 @@ def check():
         hits = inspect(m.parts, height)
         assert not hits, (height, hits)
     print("Assembly and both stops clear")
+    motion.check_motion(require_clear)
+    motion.check_weighing(require_clear)
+    print("Access sequence clear")
     for n in sorted(m.moving):
         swept = bbox_sweep(m.parts[n][0])
         if n == "nut":
@@ -80,7 +84,7 @@ def check():
         assert (x*x+24**2)**.5-r-20 > 9
         assert (x*x+16**2)**.5+r < 40
     print("Swept head and vertical discharge paths clear")
-    require_clear("cup removal",m.box(0,-80,52,82,242,63),m.DOOR|{"cup"},70)
+    motion.check_extraction(require_clear)
     require_clear("tray removal",m.box(0,-80,22,120,260,7),m.DOOR|{"catch_tray"},70)
     print("Front withdrawal clear with guard removed")
     triangles = [check_stl(name) for name in sorted(m.prints)]
@@ -108,19 +112,24 @@ def check():
     count = sum(len(s.Solids()) for s,_ in m.parts.values())
     assert len(model.Solids())==count
     bb = model.BoundingBox()
-    for actual,planned in zip((bb.xlen,bb.ylen,bb.zlen), (330,252,338)):
+    for actual,planned in zip((bb.xlen,bb.ylen,bb.zlen), (330,252,344)):
         assert abs(actual-planned)<0.001
     report = f"""Geometric checks · millimetres
 =============================
 
 PASS   {len(m.parts)} component records, {count} solids, positive volumes and valid B-reps
 PASS   closed STL meshes with paired edges, {triangles} triangles
-PASS   STEP reimport matches solid count and 330 × 252 × 338 bounding box
+PASS   STEP reimport matches solid count and 330 × 252 × 344 bounding box
 PASS   STEP volume difference {abs(model.Volume()-total):.5f} mm³ (<1 mm³)
 PASS   no positive interferences above 0.001 mm³ at either lift stop
+PASS   18 mm powder shutter stroke and 89 mm access barrier stroke
+PASS   16 mm parked carriage pin, two 22 mm guard pins and 80 mm screen pull
+PASS   upward service roof, vent cowl and dry refill lid clearance
+PASS   dry deck ±0.25 vertical allowance and disconnected cartridge and tank envelopes
 PASS   70 mm continuous vertical sweep against fixed parts
 PASS   clear vertical streams assuming open gate, nominal radii 6 and 4
-PASS   82 mm cup and 120 mm drawer withdrawal through open front
+PASS   234 mm portal, 192 mm between lock bodies, 144 mm across cup grips
+PASS   176 mm extraction envelope and 120 mm drawer withdrawal through open front
 PASS   pan capacity at 10 mm flood depth, subtracting feet: {footprint*10/1000:.1f} mL
        8 mm remaining static freeboard at that depth
 

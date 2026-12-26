@@ -1,38 +1,11 @@
-"""Bench machine: millimetres, +Y to rear, cup centre on XY origin."""
-from pathlib import Path
+"""Bench machine layout and exchange-file export."""
 from math import cos, sin, pi
 import cadquery as cq
-
-OUT = Path(__file__).resolve().parent
-STEEL, DARK, LIGHT, GREEN = "bac4c5", "263936", "e7e8dd", "577658"
-MINT, GOLD, BLACK, GLASS = "a2b799", "c08246", "17201f", "add4ce"
-parts = {}
-moving = set()
-prints = set()
-DOOR = set()
-
-
-def box(x, y, z, w, d, h, radius=0):
-    p = cq.Workplane("XY").box(w, d, h, centered=(True, True, False))
-    if radius:
-        p = p.edges("|Z").fillet(radius)
-    return p.val().translate((x, y, z))
-
-
-def rod(a, b, r):
-    v = cq.Vector(*b) - cq.Vector(*a)
-    return cq.Solid.makeCylinder(r, v.Length, cq.Vector(*a), v.normalized())
-
-
-def cyl(x, y, z, radius, length):
-    return rod((x, y, z), (x, y, z+length), radius)
-
-
-def add(name, shape, color=STEEL, group=None):
-    assert name not in parts
-    parts[name] = (shape, color)
-    if group is not None:
-        group.add(name)
+from geometry import (
+    OUT, STEEL, DARK, LIGHT, GREEN, MINT, GOLD, BLACK, GLASS,
+    DOOR, moving, prints, parts, box, rod, cyl, add,
+)
+import shielding
 
 
 def scale(prefix, x, y, z, radius):
@@ -49,7 +22,12 @@ def structure():
     for x in (-122,122):
         for y in (-63,107):
             add(f"foot_{x}_{y}",cyl(x,y,-21,11,21),BLACK)
-    add("chassis", box(0, 22.5, 0, 296, 217, 22, 17), DARK)
+    chassis = box(0,22.5,0,296,217,22,17)
+    for i in [-1,1]:
+        for y in [-20,36]:
+            chassis=chassis.cut(box(86*i,y,-1,9,38,24,4))
+    chassis=chassis.cut(box(0,62,-1,100,8,24,3))
+    add("chassis",chassis,DARK)
     # Split rear column, concealed actuator and guide cheeks.
     column = box(0, 102, 22, 82, 52, 293, 9)
     column = column.cut(box(0, 102, 69, 50, 44, 242))
@@ -60,7 +38,7 @@ def structure():
     add("lift_top_bearing", cyl(0, 102, 304, 10, 7), DARK)
     for i in [-1, 1]:
         x = i*106
-        add(f"post_{i}", box(x, 102, 22, 52, 32, 124, 6), LIGHT)
+        add(f"post_{i}", box(x, 102, 22, 52, 32, 106 if i<0 else 124, 6), LIGHT)
         add(f"guide_{i}", box(24*i, 73, 166, 10, 6, 140, 1))
         deck = box(91*i, 31, 146, 88, 166, 5, 7)
         add(f"cantilever_{i}", deck, DARK)
@@ -70,20 +48,22 @@ def structure():
     add("catch_tray", tray)
     scale("cup", 0, 0, 34, 45)
     add("cup", cyl(0, 0, 52, 41, 61).cut(cyl(0, 0, 53, 40, 63)))
+    # External thermal breaks follow the outside wall. Both grips stay on the
+    # removable cup and float with the platform, clear of the guard and deck.
+    for i in (-1,1):
+        seat = box(43*i, 0, 81, 14, 28, 10)
+        seat = seat.cut(cyl(0,0,80,41,12)).intersect(cyl(0,0,80,45,12))
+        add(f"cup_standoff_{i}",seat,DARK)
+        pad = box(56*i,-3,78,32,50,16,6).cut(cyl(0,0,77,45,18))
+        lip = box(69*i,-3,74,6,38,4,2)
+        add(f"cup_grip_{i}",pad.fuse(lip),GREEN)
     # Interlocked front screen, removable for service. Dry rear caps are the only prints.
     for i in [-1, 1]:
-        add(f"side_guard_{i}", box(140*i, 22, 22, 3, 162, 133), GLASS)
-        add(f"stile_{i}", box(139*i, -64, 22, 10, 10, 133, 2), GREEN)
         cap = box(106*i, 124, 60, 48, 12, 72, 3)
         cap = cap.cut(box(106*i, 122, 63, 42, 10, 66, 1))
         for z in [66, 126]:
             cap = cap.cut(rod((106*i, 126, z), (106*i, 131, z), 1.8))
         add(f"rear_cable_cover_{i}", cap, GREEN, prints)
-    add("lift_out_guard", box(0, -71, 23, 280, 4, 130), GLASS, DOOR)
-    add("guard_pull", box(0, -77, 129, 62, 8, 14, 3), GREEN, DOOR)
-    add("coded_target", box(125, -65, 114, 14, 8, 25, 1), MINT, DOOR)
-    add("guard_switch", box(125, -56, 114, 18, 8, 25, 1), BLACK)
-    add("switch_bracket", box(136, -55, 22, 4, 8, 117), GREEN)
     for i, c in [(-1, MINT), (1, GOLD)]:
         add(f"control_{i}", rod((i*23, -86, 11), (i*23, -87, 11), 7), c)
 
@@ -92,7 +72,6 @@ def lift():
     nut = box(0, 102, 212, 24, 28, 16, 2).cut(cyl(0, 102, 210, 4.1, 21))
     add("nut", nut, GOLD, moving)
     add("neck", box(0, 79, 212, 23, 18, 16), DARK, moving)
-    add("slide", box(0, 66, 210, 66, 8, 20, 1), DARK, moving)
     add("boom", box(0, 25, 212, 42, 74, 16, 8), GREEN, moving)
     add("whisk_motor", cyl(0, 8, 170, 15, 42), DARK, moving)
     add("collet", cyl(0, 8, 160, 7, 10), GOLD, moving)
@@ -141,8 +120,6 @@ def dry():
     add("wiper_collar", cyl(-26, y, 147, 10, 7).cut(cyl(-26, y, 146, 6, 9)), GREEN)
     add("sweep_bar", rod((-32,y,149),(-20,y,149),1).intersect(cyl(-26,y,147,6,7)))
     add("mesh_0p6", cyl(-26, y, 147, 6, 1))
-    add("isolation_gate", box(-27, y, 144, 20, 20, 3, 1), GOLD)
-    add("gate_actuator", box(-43.5, y, 140, 13, 18, 6, 1), DARK)
 
 
 def wet():
@@ -179,10 +156,16 @@ def wet():
 
 def build():
     parts.clear()
+    for group in (moving,prints,DOOR):
+        group.clear()
     structure()
     lift()
     dry()
     wet()
+    shielding.enclosure()
+    shielding.retention()
+    shielding.loss_scale()
+    shielding.powder_gate()
 
 
 def assembly():
