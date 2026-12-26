@@ -1,5 +1,7 @@
 # Prototype hardware review
 
+**Revision 03 simulation baseline.** The following estimates and GPIO assignments describe the earlier concept. Use the [physical parts review](research/README.md#physical-parts-review) and the [bench kit](prototype/BENCH-KIT.md) for revision 04. In particular, the earlier three load cells, 30 W protection budget, small front lock envelopes and single 200 W band are superseded for physical selection. The earlier BOM is retained to reproduce the simulation assumptions.
+
 [Design](DESIGN.md) · [Costed parts list](bom.csv) · [Functional diagram](wiring.svg) · [Thermal evidence](research/thermal-review.md) · [Sensor review](research/firmware-review.md)
 
 **Simulation and design review only. Keep all actuator connectors absent.** The [Pico brew diagnostic](../firmware/pico/README.md) uses UART0 TX and attempts two signed samples from each of three HX711s. Its brew uses a simulated machine, irrespective of those readings. It implements no power control, continuous sensor acquisition, motion control, interlocks or guard release. A separate scales.bin logger streams raw converter counts, without a controller or simulated plant. No board, wiring harness, protective device, food path or heated assembly has been released for construction.

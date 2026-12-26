@@ -15,6 +15,16 @@ Reviewed 26 December 2026. Read the right-hand column first. The first four stud
 
 After the narrow-band simulation failed, the [supplier review](heater-options.md) checked packaged heaters and independent DC protection. It supplements the heating review. The [current signal allocation](../HARDWARE.md#signal-allocation) and [design](../DESIGN.md) supersede earlier implementation assumptions. They include a third scale, outlet monitoring and a chilled trial.
 
+## Physical parts review
+
+| Question | What to use for decisions |
+|---|---|
+| Can a stock heater fit? | [Film specifications, voltage corners and independent interruption](integrated-parts.md) |
+| What can resolve a small change under a heavy load? | [Balances, embedded weighing modules and timing](scale-parts.md) |
+| What can detect unsafe access and interrupt loads? | [Guard lock, stop, controller, contactors and brake](safety-parts.md) |
+
+Begin with the [independent bench kit](../prototype/BENCH-KIT.md). Part numbers identify candidates. Specifications on individual pieces do not establish that their combination works.
+
 ## Method and limits
 
 Reviewers grouped claims by source and experiment, checked the original units, recalculated derived values and recorded conflicts and inaccessible sources. Each of the three new studies was cross-checked by a different reviewer. No public study of a related appliance qualifies this one. Treat anything outside the confirmed subset as unverified, including undated prices, anecdotal rankings and unreproduced catalogue specifications. A negative search does not establish that a product, claim or hazard is absent.
