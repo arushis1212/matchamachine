@@ -52,6 +52,8 @@ S1 represents a separate protective system specified by function. Its implementa
 | Lift travel and mixing | Directional end limits and independent overtravel stops inhibit further travel into a stop. Require lower endpoint for mixing, verified standstill for raising, closed guard for all motion and passive anti-drop retention without holding current. |
 | End of cycle or fault | Keep access locked until independent safe standstill, stable parked head, isolated loads and no flow are confirmed. A stuck-open gravity valve can still empty the vessel. Keep the hot compartment inaccessible through cool-down. After confirmed parking and isolation, close and verify S6 before separate access release. A stalled lift requires isolated service. |
 
+The [offline guard sequence check](../tools/access/README.md) exercises proposed event order and interlocks. A virtual Done or a measurement of zero speed cannot grant physical access.
+
 Neither the simulated 60 g level indication nor its ideal 110 °C wall disconnect specifies a physical switch setting. The controller's 105 °C wall, 88 °C water, 225 s and 40 kJ limits cannot detect every jacket hot spot. The energy integral estimates commanded power. Qualify actual cutoff placement, hotspot temperature, lag and residual heat under supplier tolerances before any powered trial. See [heating and electrical safety](research/heating-and-electrical-safety.md).
 
 ## Signal allocation

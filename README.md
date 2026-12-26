@@ -35,6 +35,7 @@ See [results and limitations](docs/RESULTS.md), [fault scenarios](docs/scenarios
 - [Hardware review](docs/HARDWARE.md), [functional wiring diagram](docs/wiring.svg) and [40-line parts list](docs/bom.csv). The $3,208.90 planning total includes $3,076 in unquoted allowances. It is not a purchase quote.
 - [C++17 controller](firmware/core/brew.cpp), [plant model](sim/machine.cpp) and [Pico diagnostics](firmware/pico/main.cpp). No actuator outputs are connected in the diagnostic image.
 - [Scale and dose checks](tools/metrology/README.md) and [thermal calibration](tools/thermal/README.md) work offline on separate instrument records. Only synthetic data have been tested.
+- [Guard release review](tools/access/README.md) checks whether each simulated terminal state and each combination of release conditions should keep the front locked.
 - [Bench protocol](docs/BENCH.md) and [blank trial log](docs/trials.csv) separate future measurements from simulation output.
 
 ## Run the checks
@@ -42,12 +43,9 @@ See [results and limitations](docs/RESULTS.md), [fault scenarios](docs/scenarios
 Use a C++17 compiler with AddressSanitizer and UndefinedBehaviorSanitizer, make, Python 3.9+ and Node.js 20 or newer. From the project root run
 
 ```sh
-make test
-make study screen
-python3 -B -m unittest discover -s tools/metrology
-python3 -B -m unittest discover -s tools/thermal
 npm ci --ignore-scripts
-npm run test:devices
+make check
+make study screen
 ```
 
 The full build also uses Docker. If the existing `matcha-build` image is available, skip the first command. The image build needs internet access. The subsequent compilation runs offline.

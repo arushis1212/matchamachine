@@ -63,3 +63,12 @@ screen: build/heater-screen
 build/heater-screen: tools/study/heater_screen.cpp $(CORE_SRC) $(SIM_SRC) $(HEADERS)
 	@mkdir -p build
 	$(CXX) $(CXXFLAGS) $< $(CORE_SRC) $(SIM_SRC) -o $@
+
+# Local validation against the checked-in simulation and engineering records.
+.PHONY: check
+check: test
+	python3 -B -m unittest discover -s tools/access
+	python3 -B -m unittest discover -s tools/metrology
+	python3 -B -m unittest discover -s tools/thermal
+	npm run test:devices
+	python3 tools/check_package.py
