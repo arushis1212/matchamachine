@@ -1,5 +1,7 @@
 # Bench verification plan
 
+**Revision 04 starting point.** Follow the [build guide](prototype/README.md) for the disconnected jig and separate lab equipment. Record independent readings in the [04A log](prototype/measurements.csv) and run the [offline checker](../tools/bench/README.md). For stages 3 and 6, separately measure inventory retained in the slanted valve tail and the additional mass received for 30 s following closure. Recheck the 58–62 g range with that mass and uncertainty included. The earlier two-bolt guard test and 80 samples/s scale assumptions cannot qualify the [04C arrangement](../cad/rev04/CUSTOM.md).
+
 **Status: unbuilt.** All numbered stages are pending. Start with document review, disconnected fit checks and independent instruments. No power or food release is implied. [Hardware review](HARDWARE.md) and [test results](RESULTS.md) identify the blocking assumptions. Neither Pico target has actuator drivers. The [raw logger](../firmware/pico/README.md) can record all three converter outputs separately from the simulated brew. Preserve the original counts and calibration records.
 
 ## Records and stopping rules

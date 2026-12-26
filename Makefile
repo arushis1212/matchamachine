@@ -73,6 +73,8 @@ check: test
 	python3 -B -m unittest discover -s tools/metrology
 	python3 -B -m unittest discover -s tools/thermal
 	npm run test:devices
+	python3 -B tools/dry_kit.py --check
+	python3 -B cad/rev04/cabinet.py --check
 	python3 tools/check_package.py
 
 # Two separately modeled heaters for the sloped 04B pan. No device interface.
@@ -91,3 +93,7 @@ vessel: build/vessel
 build/vessel: tools/study/vessel.cpp $(CORE_SRC) $(SIM_SRC) $(HEADERS)
 	@mkdir -p build
 	$(CXX) $(CXXFLAGS) $< $(CORE_SRC) $(SIM_SRC) -o $@
+
+.PHONY: dry-kit
+dry-kit:
+	python3 -B tools/dry_kit.py

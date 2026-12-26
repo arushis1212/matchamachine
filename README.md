@@ -1,22 +1,27 @@
 # Matcha machine
 
-A countertop prototype that measures loose matcha, heats a small batch of water and whisks one cup. **The design runs in simulation. No physical machine has been built or cleared for use.**
+A single-serving matcha prototype with a removable feeder, weighed water and a retracting whisk. **Build the dry practice jig first. The automatic machine runs in simulation only.**
 
-![Dimensioned mechanical concept with powder cassette, retractable whisk and gravity-fed kettle](cad/overview.png)
+[Download dry build kit](https://raw.githubusercontent.com/arushis1212/matchamachine/main/docs/prototype/matcha-04-dry-kit.zip) · [Build guide](docs/prototype/README.md) · [Bench equipment](docs/prototype/bench.csv) · [Integrated candidates](docs/prototype/parts.csv) · [04C STEP](cad/rev04/custom.step) · [Simulator](docs/simulator.html)
 
-[Offline cycle simulator](docs/simulator.html) · [STEP assembly](cad/machine.step) · [Design decisions](docs/DESIGN.md) · [Research and reviews](docs/research/README.md) · [Bench plan](docs/BENCH.md)
+![04C clearance study for a custom vessel and three independently supported weighing modules](cad/rev04/custom.png)
 
-## Start on the bench
+## What can be built now?
 
-**Build the [dry practice jig](cad/rev04/JIG.md) first.** Four printable parts, four screws and four nuts let you check the assembly before buying a sensor. It is for light inert loads only.
+| Stage | Use | Status |
+|---|---|---|
+| [Dry scale jig](cad/rev04/JIG.md) | Four prints, four M3 screws and four nuts | Ready for a dry fit. No physical print has been tested |
+| [04A independent measurements](docs/prototype/BENCH-KIT.md) | A&D EJ-123 and EJ-1202, cold transfer tests and an optional separate commercial kettle | [Blank measurement log](docs/prototype/measurements.csv) and [offline checks](tools/bench/README.md) |
+| [04B catalog heater](cad/rev04/README.md) | Two 75 W films | Rejected after [0 of 32 nominal runs](docs/prototype/HEAT-TEST.md) met delivery |
+| [04C automatic design](cad/rev04/CUSTOM.md) | Deeper custom vessel, OEM scales and [separate cabinet](cad/rev04/CABINET.md) | Unpowered fit study. [Supplier request](docs/HEATER-RFQ.md) unsent |
 
-The [first physical setup](docs/prototype/BENCH-KIT.md) lists exact models for separate dry and cold measurements and an optional intact US kettle for a manual comparison. These are independent instruments. The automatic machine below is the simulation reference.
+The [complete-vessel study](docs/prototype/VESSEL.md) identifies a narrow margin for heat lost in the outlet. There is no approved automatic heater, actuator wiring or food path. The [parts reviews](docs/research/README.md#physical-parts-review) explain why. The controls and results below preserve the earlier revision 03 as a reproducible comparison.
 
-## Try a brew
+## Try a simulated brew
 
 Download [simulator.html](https://raw.githubusercontent.com/arushis1212/matchamachine/main/docs/simulator.html) and open the saved file in a modern browser with WebAssembly enabled. Everything runs locally. Select **Replay**, jump to a stage or export the full trace as CSV. Select **Chilled** for an 8 °C inlet with the heater disabled. In the hot recipe, change the vessel to **238 g CAD shell**, then **CAD · narrow bond** to see why heater contact matters. Try **CAD · 222 g cup** to see a start rejection from the [load budget](cad/loads.md). Select **Valve stuck open** to see what happens after power is cut.
 
-## What passed and what failed
+## Revision 03 simulation results
 
 The [reference recipe](docs/research/preparation-science.md) uses 2 g sifted matcha, 60 mL of water at 80 °C and 15 seconds of hand whisking. The engineering case approximates that volume with 60 g and uses a powered steel head. Neither foam nor taste is modeled.
 
@@ -37,8 +42,8 @@ See [results and limitations](docs/RESULTS.md), [fault scenarios](docs/scenarios
 ## Engineering package
 
 - [Seven research tracks and fact-checks](docs/research/README.md) cover products, prior art, preparation, powders, whisking, heating and hygiene. Unverified claims are excluded from requirements.
-- [Mechanical study](cad/README.md) includes parametric CadQuery sources, STEP, dry-fit cable cover STLs and [clearance results](cad/clearance.txt). Envelope with catch pan is 330 × 252 × 344 mm.
-- [Hardware review](docs/HARDWARE.md), [functional wiring diagram](docs/wiring.svg) and [40-line parts list](docs/bom.csv). The $3,208.90 planning total includes $3,076 in unquoted allowances. It is not a purchase quote.
+- [Revision 03 mechanical study](cad/README.md) includes parametric CadQuery sources, STEP, dry-fit cable cover STLs and [clearance results](cad/clearance.txt). Envelope with catch pan is 330 × 252 × 344 mm.
+- [Revision 03 hardware review](docs/HARDWARE.md), [functional wiring diagram](docs/wiring.svg) and [40-line parts list](docs/bom.csv). The $3,208.90 planning total includes $3,076 in unquoted allowances. It is not a purchase quote.
 - [C++17 controller](firmware/core/brew.cpp), [plant model](sim/machine.cpp) and [Pico diagnostics and three-channel logger](firmware/pico/README.md). Neither image drives actuators.
 - [Scale and dose checks](tools/metrology/README.md) and [thermal calibration](tools/thermal/README.md) work offline on separate instrument records. Only synthetic data have been tested.
 - [Guard release review](tools/access/README.md) checks whether each simulated terminal state and each combination of release conditions should keep the front locked.
@@ -51,10 +56,13 @@ Use a C++17 compiler with AddressSanitizer and UndefinedBehaviorSanitizer, make,
 ```sh
 npm ci --ignore-scripts
 make check
-make study screen
+make study screen films vessel
+make dry-kit
 ```
 
-`make check` runs native tests, the published WebAssembly replay, offline instrument and guard checks, the HX711 device tests and package consistency checks. It needs no Docker image or Pico boot ROM. The replay compares the page, a digest of the embedded module and its C++ inputs, and every scenario row. This detects accidental drift. It cannot establish the origin of the binary. Rebuild after C++ changes.
+`make dry-kit` needs only Python 3.9+ and bundles the four prints, drawing, STEP and hardware guide in `docs/prototype/matcha-04-dry-kit.zip`.
+
+`make check` runs the native tests, published WebAssembly replay, offline instrument and guard checks, HX711 device tests, cabinet spacing and package consistency checks. It needs no Docker image or Pico boot ROM. The replay compares the page, a digest of the embedded module and its C++ inputs, and every scenario row. Rebuild after C++ changes. The study targets regenerate the CSV results. Run [separate CAD checks](cad/rev04/CUSTOM.md#regenerate-from-this-directory) with the optional modeling dependencies.
 
 The full build also uses Docker. If the existing `matcha-build` image is available, skip the first command. The image build needs internet access. The subsequent compilation runs offline.
 

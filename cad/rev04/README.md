@@ -1,5 +1,7 @@
 # 04B · Mechanical fit review
 
+For the deeper, single-module inquiry and additional probe space see [04C](CUSTOM.md). This page preserves the two-film comparison.
+
 **Build the [dry jig](JIG.md) separately.** Use the assembly below to check space and loads with suppliers. Keep it disconnected. The [two-film heater study](../../docs/prototype/HEAT-TEST.md) failed at nominal power. No parts in this assembly have been cleared for powered operation or food service.
 
 ![Interior view and dry-side heater footprint](layout.png)

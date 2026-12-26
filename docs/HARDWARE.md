@@ -1,6 +1,6 @@
 # Prototype hardware review
 
-**Revision 03 simulation baseline.** The following estimates and GPIO assignments describe the earlier concept. Use the [physical parts review](research/README.md#physical-parts-review) and the [bench kit](prototype/BENCH-KIT.md) for revision 04. In particular, the earlier three load cells, 30 W protection budget, small front lock envelopes and single 200 W band are superseded for physical selection. The earlier BOM is retained to reproduce the simulation assumptions.
+**Revision 03 simulation baseline.** The following estimates and GPIO assignments describe the earlier concept. Use the [physical parts review](research/README.md#physical-parts-review) and the [revision 04 build guide](prototype/README.md) with its [candidate schedule](prototype/parts.csv). In particular, the earlier three load cells, 30 W protection budget, small front lock envelopes and single 200 W band are superseded for physical selection. The earlier BOM is retained to reproduce the simulation assumptions.
 
 [Design](DESIGN.md) · [Costed parts list](bom.csv) · [Functional diagram](wiring.svg) · [Thermal evidence](research/thermal-review.md) · [Sensor review](research/firmware-review.md)
 

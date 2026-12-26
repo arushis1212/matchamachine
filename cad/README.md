@@ -1,5 +1,7 @@
 # Mechanical layout · concept 03
 
+**Archived geometry for the simulation.** Use the [dry jig](rev04/JIG.md), [04C fit review](rev04/CUSTOM.md) and [cabinet](rev04/CABINET.md) for current mechanical work.
+
 ![Dimensioned front and raised-head views of the proposed matcha brewer](overview.png)
 
 [STEP assembly](machine.step) · [Geometric test results](clearance.txt) · [Parametric source](machine.py) · [Design rationale](../docs/DESIGN.md)

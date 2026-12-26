@@ -1,5 +1,7 @@
 # One bowl from loose matcha
 
+**Use [revision 04](prototype/README.md) for the physical design.** This document defines the revision 03 simulator. The new weighing modules, controls, guard and vessel require a different physical interface. No electronics drive this model.
+
 Decision after the [seven evidence reviews](research/README.md), 26 December 2026. This is an engineering prototype in simulation. Select a **single-serving machine with a removable dry feeder, separate water heater and vertically retracting whisk**. Keep heat and motion off real hardware pending independent review. No person has tasted a drink from this design.
 
 ## What the operator does

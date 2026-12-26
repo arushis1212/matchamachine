@@ -1,11 +1,19 @@
 # Handoff · 26 December 2026
 
+## Revision 04 status
+
+Use the [current build guide](docs/prototype/README.md) and [04C STEP review](cad/rev04/CUSTOM.md). The [jig](cad/rev04/JIG.md) is the first print. The [bench station](docs/prototype/BENCH-KIT.md) permits independent measurements. No physical results have been recorded. The [29-line schedule](docs/prototype/parts.csv) separates the discarded films, inquiry items, alternatives and price gaps. The [custom vessel study](docs/prototype/VESSEL.md) is a specification aid. The [inquiry](docs/HEATER-RFQ.md) is unsent.
+
+Before integration obtain actual mass and moment data, digital scale traces, drain and post-stop inventory, qualified independent interruption and level detection, verified load retention and guard access. No standstill or latch proof has been ported to the new layout. Regenerate with `make films vessel` and run `make check`. The notes below describe revision 03.
+
+## Revision 03 simulation baseline
+
 Start with the [README](README.md) for build commands, [design](docs/DESIGN.md) for the control sequence and [test results](docs/RESULTS.md) for failure cases. The earlier preliminary handoff is preserved in Git. The [evidence reviews](docs/research/README.md) supersede its working ideas. No physical prototype, taste tests, supplier approvals or safety certification exist.
 
 ## What works
 
 - The same controller runs in sanitized native tests, a standalone WebAssembly viewer and a Pico diagnostic image. Its demands terminate in a model. A separate [scale logger](firmware/pico/README.md) records uncalibrated readings with independent channel timeouts. The existing smoke program is a separate intentional watchdog hang.
-- The assembly reopens as 165 solids across 117 components. The mechanical tests check nominal clearances, interference, withdrawal, the lift stroke and theoretical containment. Only dry rear covers have STL files.
+- The assembly reopens as 165 solids across 117 components. The mechanical tests check nominal clearances, interference, withdrawal, the lift stroke and theoretical containment. For this earlier geometry, only dry rear covers have STL files.
 - The model separates true mass and stream temperature from the signals the controller sees. A completed run can fail the delivery goals. Chilled mode assumes a physically open heat branch and supplied chilled water. The [study runner](tools/study/thermal.cpp) and [browser builder](web/build.mjs) regenerate the tables.
 
 ## Next engineering decisions

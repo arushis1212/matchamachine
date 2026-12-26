@@ -1,5 +1,7 @@
 # Simulation results
 
+For the subsequent physical selection studies see [04B paired films](prototype/HEAT-TEST.md) and [04C custom vessel](prototype/VESSEL.md). The results below belong to the earlier geometry.
+
 26 December 2026 UTC. Generated from the same C++ controller and plant in [host tests](../tests/brew/), [Pico diagnostics](../firmware/pico/) and the [standalone viewer](simulator.html). **No instrument readings or machine-made drinks were obtained.**
 
 ## Nominal reference run
