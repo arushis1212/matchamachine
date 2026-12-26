@@ -49,7 +49,7 @@
 <text x="762" y="482" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#405960">Hardwired limits and trip logic</text>
 <text x="762" y="508" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#405960">Feedback and manual reset</text>
 <rect x="52" y="400" width="308" height="139" rx="6" fill="#ffffff" stroke="#cfdad6" stroke-width="1.5"/>
-<text x="70" y="425" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#9c4721">S2   /   S4   /   S5</text>
+<text x="70" y="425" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#9c4721">S2   /   S4–S7</text>
 <text x="70" y="453" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#132e31">Physical safeguards</text>
 <text x="70" y="482" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#405960">Stop, locked guard, spill, cup</text>
 <text x="70" y="508" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#405960">Level, travel and safe speed</text>
@@ -66,21 +66,22 @@
 <text x="94" y="612" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#132e31">Command and feedback paths</text>
 <text x="1548" y="612" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#405960">Blue is 3.3 V logic      •      Rust is independent protection      •      Signal paths do not carry load power</text>
 <rect x="52" y="647" width="414" height="165" rx="6" fill="#ffffff" stroke="#cfdad6" stroke-width="1.5"/>
-<text x="70" y="672" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#1f5b85">LC1–LC2   /   A1–A2   /   T1–T2</text>
+<text x="70" y="672" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#1f5b85">LC1–LC3   /   A1–A3   /   T1–T3</text>
 <text x="70" y="700" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#132e31">Weighing and temperature</text>
 <text x="70" y="729" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#405960">Cup DOUT / SCK</text><text x="284" y="729" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#1f5b85">GP2 / 3</text>
 <text x="70" y="755" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#405960">Kettle DOUT / SCK</text><text x="284" y="755" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#1f5b85">GP4 / 5</text>
-<text x="70" y="781" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#405960">Water / wall NTC</text><text x="284" y="781" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#1f5b85">GP26 / 27</text>
+<text x="70" y="777" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#405960">Water / wall NTC</text><text x="284" y="777" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#1f5b85">GP26 / 27</text>
+<text x="70" y="800" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#405960">Cassette DOUT / SCK</text><text x="284" y="800" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#1f5b85">GP1 / 13</text>
 <rect x="52" y="844" width="414" height="165" rx="6" fill="#ffffff" stroke="#cfdad6" stroke-width="1.5"/>
 <text x="70" y="869" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#1f5b85">U2   /   IF1</text>
 <text x="70" y="897" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#132e31">Conditioned status and requests</text>
-<text x="70" y="926" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#405960">I²C0 expander</text><text x="284" y="926" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#1f5b85">GP20 / 21</text>
+<text x="70" y="926" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#405960">I²C0 expander + T3</text><text x="284" y="926" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#1f5b85">GP20 / 21</text>
 <text x="70" y="952" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#405960">Interlocks, endpoints and feedback</text>
 <text x="70" y="978" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#405960">Active-low lift / auger requests</text>
 <rect x="521" y="647" width="481" height="243" rx="6" fill="#ffffff" stroke="#cfdad6" stroke-width="1.5"/>
 <text x="539" y="672" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#1f5b85">U1    /    PLANNED INTERFACE</text>
 <text x="539" y="700" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#132e31">Raspberry Pi Pico</text>
-<text x="539" y="729" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#405960">UART0 diagnostic</text><text x="801" y="729" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#1f5b85">GP0 / 1</text>
+<text x="539" y="729" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#405960">UART0 diagnostic TX</text><text x="801" y="729" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#1f5b85">GP0</text>
 <text x="539" y="755" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#405960">UART1 driver bus</text><text x="801" y="755" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#1f5b85">GP8 / 9</text>
 <text x="539" y="781" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#405960">Output shaft tachometer</text><text x="801" y="781" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#1f5b85">GP14</text>
 <text x="539" y="807" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#405960">Overall permit request</text><text x="801" y="807" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#1f5b85">GP19</text>
@@ -91,7 +92,7 @@
 <text x="1075" y="700" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#132e31">Buffered motion requests</text>
 <text x="1075" y="729" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#405960">Lift STEP / DIR</text><text x="1332" y="729" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#1f5b85">GP6 / 7</text>
 <text x="1075" y="755" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#405960">Feed STEP / DIR</text><text x="1332" y="755" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#1f5b85">GP10 / 11</text>
-<text x="1075" y="781" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#405960">Whisk PWM / direction</text><text x="1332" y="781" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#1f5b85">GP12 / 13</text>
+<text x="1075" y="781" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#405960">Whisk PWM, fixed direction</text><text x="1332" y="781" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#1f5b85">GP12</text>
 <rect x="1057" y="844" width="491" height="165" rx="6" fill="#ffffff" stroke="#cfdad6" stroke-width="1.5"/>
 <text x="1075" y="869" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#1f5b85">U6   /   SWITCHING</text>
 <text x="1075" y="897" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#132e31">Buffered fluid and heat requests</text>
@@ -108,7 +109,7 @@
 <text x="540" y="987" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#132e31">guard locked until motion and flow are safe.</text>
 <rect x="52" y="1031" width="1496" height="55" rx="6" fill="#deeae5" />
 <text x="70" y="1065" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#126857">Bench image only</text>
-<text x="252" y="1065" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#132e31">UART0 and one cup-scale interface are exercised. All plant outputs stay simulated. No harness, protective circuit or release for hot trials.</text>
+<text x="252" y="1065" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#132e31">UART0 TX and three scale interfaces are exercised. All plant outputs stay simulated. No harness, protective circuit or release for hot trials.</text>
 <path d="M0 0 L-10 -5 L-10 5 Z" transform="translate(402 284) rotate(0)" fill="#126857"/>
 <path d="M0 0 L-10 -5 L-10 5 Z" transform="translate(742 284) rotate(0)" fill="#126857"/>
 <path d="M0 0 L-10 -5 L-10 5 Z" transform="translate(1122 261) rotate(0)" fill="#126857"/>

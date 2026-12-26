@@ -13,6 +13,8 @@ Reviewed 26 December 2026. Read the right-hand column first. The first four stud
 | Heating | [Water and electrical hazards](heating-and-electrical-safety.md) | [Thermal](thermal-review.md) |
 | Firmware | [Source](../../firmware/core) | [Interfaces and calculations](firmware-review.md) |
 
+After the narrow-band simulation failed, the [supplier review](heater-options.md) checked packaged heaters and independent DC protection. It supplements the heating review. The [current signal allocation](../HARDWARE.md#signal-allocation) and [design](../DESIGN.md) supersede earlier implementation assumptions. They include a third scale, outlet monitoring and a chilled trial.
+
 ## Method and limits
 
 Reviewers grouped claims by source and experiment, checked the original units, recalculated derived values and recorded conflicts and inaccessible sources. Each of the three new studies was cross-checked by a different reviewer. No public study of a related appliance qualifies this one. Treat anything outside the confirmed subset as unverified, including undated prices, anecdotal rankings and unreproduced catalogue specifications. A negative search does not establish that a product, claim or hazard is absent.

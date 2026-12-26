@@ -55,3 +55,11 @@ embedded: wasm
 	ninja -C build/smoke
 	cmake -S firmware/pico -B build/pico -G Ninja -DCMAKE_BUILD_TYPE=Release -DPICO_NO_PICOTOOL=1
 	ninja -C build/pico
+
+.PHONY: screen
+screen: build/heater-screen
+	./$< > build/heater-screen.csv
+	mv build/heater-screen.csv docs/heater-screen.csv
+build/heater-screen: tools/study/heater_screen.cpp $(CORE_SRC) $(SIM_SRC) $(HEADERS)
+	@mkdir -p build
+	$(CXX) $(CXXFLAGS) $< $(CORE_SRC) $(SIM_SRC) -o $@

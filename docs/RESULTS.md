@@ -46,3 +46,18 @@ The last row scales the reference conductance by π × 60 × 11 / 11700, using n
 An individual +0.15 g cup shift gives 1.826 g tea and a −0.15 g shift gives 2.140 g. The cassette comparison rejects both before adding water. **Coordinated errors remain undetected.** A cup shift of +0.15 g and cassette shift of −0.15 g give 1.979 g indicated cup gain and 1.974 g indicated cassette loss while only 1.826 g lands. Select the weighing assembly by independent calibration on a loaded warm fixture. A lower-drift sensor or a separate small weigh cup may be necessary.
 
 At 8 g/s and 250 ms valve delay the model delivers 62.00 g, already on the upper boundary. At 260 ms it trips on closure time in the default-flow test. At 3.5 g/s steady flow the simulation succeeds, but declining gravity head and wetting lag remain to be measured. Treat the flow margin as unproven.
+
+## Heater screen
+
+[336 runs](heater-screen.csv) from [this runner](../tools/study/heater_screen.cpp) use the same controller without retuning. Across each row and column below, the count is successful deliveries out of 12 combinations of wall capacity (119 or 150 J/K), inlet (12 or 20 °C) and supply (23.28, 24 or 24.72 V). Room and initial solids are at 20 °C. The model assumes fixed resistance, so input power at full duty is nominal watts × (supply / 24)². The command budget still assumes 200 W. Peaks include 30 seconds of passive cooling after the terminal event.
+
+| Nominal | 0.603 W/K | 1.7 | 2.6 | 3.4 | 4.5 | 6 | 8 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 140 W | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 160 W | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 180 W | 0 | 1 | 5 | 4 | 4 | 4 | 3 |
+| 200 W | 0 | 0 | 11 | 11 | 11 | 11 | 9 |
+
+74 cases met the delivery goals. 258 tripped the heater checks and four tripped stream temperature. At 200 W and 2.6–6 W/K the failing corner is the same in all four columns. The heavier 150 J/K wall, 12 °C inlet and low supply hit the 225 s heating deadline. At 1.7 W/K the highest simulated element temperature is **194.45 °C** despite a peak wall of only 87.26 °C. The controller has no direct measurement of that element. The table scores delivery alone and confers no thermal or electrical safety margin.
+
+**Decision.** Reject the narrow area-scaled bond as a design basis. Keep the 200 W broad interface as a paper comparison only. A supplier would need to document effective mass, conductance, local flux, temperature and independent DC protective margins. The [heater review](research/heater-options.md) found no qualified combination. The [calibration tool](../tools/thermal/README.md) can evaluate independently recorded fixture data. The controller limits remain unchanged.

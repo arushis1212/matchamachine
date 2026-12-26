@@ -24,23 +24,28 @@ The [reference recipe](docs/research/preparation-science.md) uses 2 g sifted mat
 | 64 operating combinations | All met modeled delivery goals within the tested range |
 | 27 injected faults | All latched off commands. A jammed valve still discharged almost 80 g |
 
+In the [heater screen](docs/RESULTS.md#heater-screen), no tested configuration passed every inlet, voltage and wall-capacity case. A [supplier comparison](docs/research/heater-options.md) leaves the heater and its protective devices on hold.
+
 See [results and limitations](docs/RESULTS.md), [fault scenarios](docs/scenarios.csv) and [sensitivity study](docs/sensitivity.csv). The heater interface, protective chain and metrology remain open engineering problems. Do not fabricate a powered appliance from this concept.
 
 ## Engineering package
 
 - [Seven research tracks and fact-checks](docs/research/README.md) cover products, prior art, preparation, powders, whisking, heating and hygiene. Unverified claims are excluded from requirements.
 - [Mechanical study](cad/README.md) includes parametric CadQuery sources, STEP, dry-fit cable cover STLs and [clearance results](cad/clearance.txt). Envelope with catch pan is 330 × 252 × 344 mm.
-- [Hardware review](docs/HARDWARE.md), [functional wiring diagram](docs/wiring.svg) and [37-line parts list](docs/bom.csv). The $2,883.95 planning total includes $2,756 in unquoted allowances. It is not a purchase quote.
+- [Hardware review](docs/HARDWARE.md), [functional wiring diagram](docs/wiring.svg) and [40-line parts list](docs/bom.csv). The $3,208.90 planning total includes $3,076 in unquoted allowances. It is not a purchase quote.
 - [C++17 controller](firmware/core/brew.cpp), [plant model](sim/machine.cpp) and [Pico diagnostics](firmware/pico/main.cpp). No actuator outputs are connected in the diagnostic image.
+- [Scale and dose checks](tools/metrology/README.md) and [thermal calibration](tools/thermal/README.md) work offline on separate instrument records. Only synthetic data have been tested.
 - [Bench protocol](docs/BENCH.md) and [blank trial log](docs/trials.csv) separate future measurements from simulation output.
 
 ## Run the checks
 
-Use a C++17 compiler with AddressSanitizer and UndefinedBehaviorSanitizer, make and Node.js 20 or newer. From the project root run
+Use a C++17 compiler with AddressSanitizer and UndefinedBehaviorSanitizer, make, Python 3.9+ and Node.js 20 or newer. From the project root run
 
 ```sh
 make test
-make study
+make study screen
+python3 -B -m unittest discover -s tools/metrology
+python3 -B -m unittest discover -s tools/thermal
 npm ci --ignore-scripts
 npm run test:devices
 ```

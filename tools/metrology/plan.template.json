@@ -1,0 +1,20 @@
+{
+  "series_id": "",
+  "build_id": "",
+  "drawing_revision": "",
+  "firmware_commit": "",
+  "calibration_record": "",
+  "trace_record": "",
+  "review_record": "",
+  "cup_cell_id": "",
+  "cassette_cell_id": "",
+  "kettle_cell_id": "",
+  "reference_balance_id": "",
+  "balance_readability_g": "",
+  "cell_temp_uncertainty_c": "",
+  "cold_fixture_c": "",
+  "warm_fixture_c": "",
+  "lots": ["", ""],
+  "fills": [""],
+  "humidity_pct": [""]
+}

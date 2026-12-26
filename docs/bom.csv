@@ -4,12 +4,13 @@ J1,Power,1,Earthed regional cord and C6P mating harness,"C14 inlet, all required
 F1,Power,1,Input disconnect and protected branch distribution,"DC fuses, transient and reverse protection, bus capacitors",65.00,65.00,allowance,,Calculate fault current and coordination for each branch
 PS2,Power,1,Protected DC converter for actuators,"24 to 12 V, budget 3 A output",25.00,25.00,allowance,,"Test motor start, regeneration and load dump"
 PS3,Power,1,Logic converter and source isolation,"24 to 5 V, power sequencing and USB isolation",35.00,35.00,allowance,,Prevent backfeed into host and disabled outputs
-U1,Control,1,Raspberry Pi Pico RP2040 without headers,3.3 V digital I/O,4.00,4.00,listing,https://www.adafruit.com/product/4864,Bench image exercises only UART and one HX711
+U1,Control,1,Raspberry Pi Pico RP2040 without headers,3.3 V digital I/O,4.00,4.00,listing,https://www.adafruit.com/product/4864,Diagnostics only on UART TX and three HX711 inputs
 U2,Control,1,TCA9555 expander carrier,"3.3 V I2C, 16 ports",10.00,10.00,allowance,https://www.ti.com/lit/ds/symlink/tca9555.pdf,Independent output inhibit and external bias required
 IF1,Control,1,Interface PCB and keyed harnesses,"Level conversion, input conditioning, protection and indicators",90.00,90.00,allowance,,No released PCB or harness drawing
-LC1-LC2,Sensing,2,TAL221 1000 g single point load cell,"1.0 ±0.15 mV/V, operating maximum 40 C",25.00,50.00,allowance,https://cdn.sparkfun.com/assets/9/9/a/f/3/TAL221.pdf,"Screen for repeatability, isolate heat, add overload stops"
-A1-A2,Sensing,2,SparkFun SEN-13879 HX711 breakout,"Channel A gain 128, nominal 80 SPS",4.95,9.90,listing,https://www.sparkfun.com/sparkfun-load-cell-amplifier-hx711.html,Verify RATE selection and 3.3 V digital supply
+LC1-LC3,Sensing,3,TAL221 1000 g single point load cell,"1.0 ±0.15 mV/V, operating maximum 40 C",25.00,75.00,allowance,https://cdn.sparkfun.com/assets/9/9/a/f/3/TAL221.pdf,"Screen for repeatability, isolate heat, add overload stops"
+A1-A3,Sensing,3,SparkFun SEN-13879 HX711 breakout,"Channel A gain 128, nominal 80 SPS",4.95,14.85,listing,https://www.sparkfun.com/sparkfun-load-cell-amplifier-hx711.html,Verify RATE selection and 3.3 V digital supply
 T1-T2,Sensing,2,Immersed water and dry contact wall probes with signal conditioning,"10 kΩ at 25 C, beta 3950 model, 2.2 kΩ pull-up",25.00,50.00,allowance,,Specify two assemblies and calibrate separately
+T3,Sensing,1,Independent stream thermometer and digital interface,"100 ms transport lag in model, proposed isolated I2C, no part selected",85.00,85.00,allowance,,"Verify response from first to last drop, uncertainty, bus address and cleanability"
 S1,Protection,1,Independent monitored controller with manual reset and external watchdog,"Stop, guard, leak, load arbitration and safe state monitoring",400.00,400.00,allowance,,No safety architecture or rating approved
 S2,Protection,1,"Emergency stop, locking guard switch, manual reset and start controls",Separate stop circuit and status contacts,150.00,150.00,allowance,,"Verify lock retention, stop time and anti-restart"
 K1-K2,Protection,2,Monitored DC load disconnects with feedback,Redundant series isolation for actuator bus,85.00,170.00,allowance,,"Verify exact DC interruption rating, coil and auxiliary behavior"
@@ -17,11 +18,13 @@ KH,Protection,1,Heater isolation and independent current monitor,DC-rated contac
 S3,Protection,1,Independent thermal protection set,Manual-reset limit and one-shot thermal link,60.00,60.00,allowance,,BLOCKED no verified pair for DC load and jacket hot spot
 S4,Protection,1,"Bowl switch, leak sensing and independent water level switches","Separate physical bowl, spill, low and high level indications",90.00,90.00,allowance,,"Demonstrate independence, wet durability and failure detection"
 S5,Protection,1,Independent speed and standstill monitor,Guard release and lift inhibit,160.00,160.00,allowance,,Determine required redundancy and qualified stopping limits
+S6,Protection,1,Sliding overhead access barrier with independent position feedback,"89 mm travel, dual front bolt engagement monitored separately by S2",130.00,130.00,allowance,,"Validate reach, interlock sequence, residual flow and loss of power"
+S7,Protection,1,Monitored parking pin and passive brake for spindle,16 mm pin stroke and spring-applied brake separate from L1 lift restraint,80.00,80.00,allowance,,"Prove retention, braking, restart lockout and safe service release"
 W1,Water,1,Removable lidded cold reservoir with air break,150 mL capacity,20.00,20.00,allowance,,Verify cleanability and siphon prevention
 P1,Water,1,Adafruit 1150 peristaltic pump,"12 V, 200–300 mA, up to 100 mL/min, 0–40 C",24.95,24.95,listing,https://www.adafruit.com/product/1150,"Cold only, included tubing excluded from beverage use"
 W2,Water,1,"Replaceable cold tubing, short hot path and fittings",Separate cleanable documented materials,45.00,45.00,allowance,,"Validate retained volume, flex fatigue and temperatures"
 B1,Water,1,"Vented stainless kettle with lid, drain and thermal standoff","150 mL vessel, nominal 80 g batch",90.00,90.00,allowance,,"Provide unobstructed vent, overflow route and dry tare"
-H1,Water,1,External insulated jacket heater with attachment,"24 V 200 W modeling target, 2.88 Ω nominal",110.00,110.00,allowance,,"BLOCKED unqualified bond, rating and independent cutouts"
+H1,Water,1,External insulated jacket heater with attachment,"24 V 200 W modeling target, 2.88 Ω nominal",110.00,110.00,allowance,,"Hold for protected vessel review, tested heat transfer and DC interruption evidence"
 V1,Water,1,Spring-closed hot gravity valve with closed-position switch,"Zero differential operation, 24 V coil target",100.00,100.00,allowance,,"Prove hot leakage, flow and closure under minimum head"
 D1,Powder,1,Removable opaque dry hopper and lid,40 mL usable target,35.00,35.00,allowance,,No long-term storage claim
 D2,Powder,1,"Stirred feed screw, linked wiper and removable screen","0.60 mm aperture, common mechanical drive",140.00,140.00,allowance,,"Validate feed, jamming, fiber shedding and access"
@@ -32,7 +35,7 @@ U3-U4,Motion,2,TMC2209 external carriers,"3.3 V I/O, 24 V motor rail, individual
 M3,Motion,1,RS-385SH-2270 trial motor with output tach and coupling,"12 V current limited, overhead spindle",45.00,45.00,allowance,https://blixnet.mx/ops/data/products/7478/SH-385_HOJA_DATOS.pdf,"Verify revision, loaded torque, retention and independent overspeed trip"
 U5,Motion,1,DRV8876 carrier or qualified equivalent,"12 V, adjustable current limit, PH/EN interface",15.00,15.00,allowance,https://www.pololu.com/product/4037,Confirm thermal envelope and start current with actual logic supply
 U6,Motion,1,"Pump, valve, shutter and heater power switches","Protected drivers, default off, independent gate inhibit",65.00,65.00,allowance,,"Calculate DC losses, flyback and closure delay"
-C1,Structure,1,Removable stainless cup and external locating carrier,"80 mm ID × 60 mm inside depth, 300 g sensed tare target",45.00,45.00,allowance,,Verify working freeboard and exact supported mass
+C1,Structure,1,Removable steel cup with two insulated grips and locating carrier,"80 mm ID × 60 mm inside depth, 300 g sensed tare target",45.00,45.00,allowance,,Verify working freeboard and exact supported mass
 C2,Structure,1,Detachable steel multiwire whisk and food-zone drip shield,"40 mm swept diameter, 8 mm offset",55.00,55.00,allowance,,"Prove clearance, shaft retention and cleanability"
 C3,Structure,1,"Frame, dry covers, locking splash guard and full-release tray","No printed food, splash-return or hot-load surfaces",150.00,150.00,allowance,,"Prove tip stability, containment and safe access"
 C4,Structure,1,"Fasteners, seals, insulating breaks and strain relief",Dry chassis assembly set,50.00,50.00,allowance,,Check thermal expansion and no scale bypass
