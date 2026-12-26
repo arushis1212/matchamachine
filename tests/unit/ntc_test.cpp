@@ -16,14 +16,14 @@ std::uint16_t adcFor(double ohms) {
 }
 }  // namespace
 
-TEST_CASE("ntc: matches the published 10k/3950 resistance table where we brew") {
+TEST_CASE("ntc: agrees with independently calculated ideal 10k/3950 values") {
   struct Row { double celsius, ohms; };
-  // Typical 10k B3950 table values, as printed by several makers.
-  for (const Row row : {Row{25, 10000}, Row{50, 3588}, Row{60, 2476}, Row{70, 1743}, Row{80, 1250}, Row{90, 911}, Row{100, 674}}) {
+  // Round 10,000 exp(3950 (1/T - 1/298.15)) to whole ohms. T in kelvin.
+  for (const Row row : {Row{25, 10000}, Row{50, 3588}, Row{60, 2486}, Row{70, 1760}, Row{80, 1270}, Row{90, 934}, Row{100, 698}}) {
     CAPTURE(row.celsius);
     const TempReading reading = readNtc(adcFor(row.ohms), SPEC);
     CHECK(reading.health == SensorHealth::Ok);
-    CHECK(static_cast<double>(reading.celsius) == doctest::Approx(row.celsius).epsilon(0.015));
+    CHECK(static_cast<double>(reading.celsius) == doctest::Approx(row.celsius).epsilon(0.001));
   }
 }
 
@@ -49,7 +49,7 @@ TEST_CASE("ntc: temperature falls steadily as the ADC count rises, with no jumps
 }
 
 TEST_CASE("ntc: one ADC count is worth less than 0.1 degrees at brewing temperature") {
-  const std::uint16_t at80 = adcFor(1250);
+  const std::uint16_t at80 = adcFor(1270);
   const float step = readNtc(at80, SPEC).celsius - readNtc(static_cast<std::uint16_t>(at80 + 1), SPEC).celsius;
   CHECK(step < 0.1F);
 }

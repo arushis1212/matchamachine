@@ -11,7 +11,7 @@ constexpr std::uint8_t SYNC = 0x05;
 constexpr std::uint8_t WRITE_BIT = 0x80;
 constexpr std::uint8_t HOST_ADDRESS = 0xFF;
 
-constexpr double SENSE_OHMS = 0.11 + 0.02;  // the board's resistor plus the chip's own
+constexpr double SENSE_OHMS = 0.11 + 0.02;  // assumed sense resistor plus internal resistance
 constexpr double HIGH_RANGE_VOLTS = 0.325;
 constexpr double LOW_RANGE_VOLTS = 0.180;
 constexpr double SQRT2 = 1.41421356237;
@@ -72,7 +72,7 @@ TmcCurrent tmcCurrentFor(int milliampsRms) {
   const double low = scaleFor(milliampsRms, LOW_RANGE_VOLTS);
   const bool isLowRange = low <= MAX_SCALE;
   const double exact = isLowRange ? low : scaleFor(milliampsRms, HIGH_RANGE_VOLTS);
-  // Round down, so a motor never gets more current than its owner allowed.
+  // Round down within range. Even scale zero draws current. Disable below the minimum.
   return {static_cast<std::uint8_t>(std::floor(std::clamp(exact, 0.0, MAX_SCALE))), isLowRange};
 }
 

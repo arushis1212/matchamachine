@@ -65,10 +65,10 @@ ScaleState updateScale(const ScaleState& before, const ScaleSample& sample, cons
   ScaleState current = before;
   current.lastFreshMs = sample.nowMs;
   const bool isRailed = sample.counts >= RAIL_HIGH || sample.counts <= RAIL_LOW;
-  current.railedInARow = isRailed ? before.railedInARow + 1 : 0;
+  current.railedInARow = isRailed ? std::min(before.railedInARow, RAILED_LIMIT - 1) + 1 : 0;
   if (current.railedInARow >= RAILED_LIMIT) { return withoutHistory(current, ScaleHealth::Saturated); }
 
-  const float grams = static_cast<float>(sample.counts - spec.zeroCounts) * spec.gramsPerCount;
+  const float grams = static_cast<float>(static_cast<std::int64_t>(sample.counts) - spec.zeroCounts) * spec.gramsPerCount;
   return withReading(current, grams, spec);
 }
 

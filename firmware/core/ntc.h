@@ -15,7 +15,7 @@ struct TempReading {
 };
 
 // The thermistor sits between the ADC pin and ground, with pullUpOhms to the 3.3 V reference.
-// 2.2 k puts the steepest part of the curve near 80 C, where we need it.
+// 2.2 k gives about 30 ADC counts per degree around 80 C for the default model.
 struct NtcSpec {
   float pullUpOhms = 2200.0F;
   float nominalOhms = 10000.0F;       // at 25 C

@@ -111,3 +111,12 @@ TEST_CASE("scale: the millisecond clock may wrap around without raising a fault"
   CHECK(rig.state.health == ScaleHealth::Ok);
   CHECK(rig.state.isSettled);
 }
+
+TEST_CASE("scale: prolonged saturation cannot overflow its fault counter") {
+  ScaleState state{};
+  for (int i = 0; i < 1000; ++i) {
+    state = updateScale(state, {INT32_MIN, true, 0}, SPEC);
+  }
+  CHECK(state.health == ScaleHealth::Saturated);
+  CHECK(state.railedInARow == 3);
+}

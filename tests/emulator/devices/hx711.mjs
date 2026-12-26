@@ -2,7 +2,7 @@
 
 const BITS = 24;
 const POWER_DOWN_NS = 60_000;       // clock held high this long switches the chip off
-const SETTLING_NS = 50_000_000;     // at 80 samples a second
+const SETTLING_PERIODS = 4;         // 50 ms at 80 Hz or 400 ms at 10 Hz
 
 export class Hx711 {
   // periodNs: time between conversions. readCounts(nowNs): the signed 24-bit value the cell would give now.
@@ -10,7 +10,7 @@ export class Hx711 {
     this.periodNs = periodNs;
     this.readCounts = readCounts;
     this.isConnected = true;
-    this.nextReadyNs = periodNs;
+    this.nextReadyNs = SETTLING_PERIODS * periodNs;
     this.pulses = 0;
     this.latched = 0;
     this.clockHighSinceNs = null;
@@ -47,7 +47,7 @@ export class Hx711 {
     this.clockHighSinceNs = null;
     if (wasPoweredDown) {
       this.pulses = 0;
-      this.nextReadyNs = nowNs + SETTLING_NS;
+      this.nextReadyNs = nowNs + SETTLING_PERIODS * this.periodNs;
     } else if (this.pulses > BITS) {
       this.pulses = 0;
       const elapsed = Math.floor(nowNs / this.periodNs) + 1;  // conversions free-run on their own clock

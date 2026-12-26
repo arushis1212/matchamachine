@@ -5,8 +5,8 @@
 
 using namespace matcha;
 
-TEST_CASE("tmc2209: read requests carry the checksums seen on real drivers") {
-  // Widely published request bytes for driver address 0.
+TEST_CASE("tmc2209: read requests agree with independently calculated checksums") {
+  // Address zero. See docs/research/firmware-review.md for polynomial division.
   CHECK(tmcReadRequest(0, TmcRegister::Gconf) == std::array<std::uint8_t, 4>{0x05, 0x00, 0x00, 0x48});
   CHECK(tmcReadRequest(0, TmcRegister::Ifcnt) == std::array<std::uint8_t, 4>{0x05, 0x00, 0x02, 0x8F});
   CHECK(tmcReadRequest(0, TmcRegister::Ioin) == std::array<std::uint8_t, 4>{0x05, 0x00, 0x06, 0x6F});
