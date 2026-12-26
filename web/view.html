@@ -20,12 +20,13 @@ strong{display:block;font:normal clamp(21px,2.3vw,32px) Georgia,serif}.legend{di
 #phase{font-size:22px;font-weight:550}#steps{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}#steps button{font-size:12px;padding:5px 8px;border-color:#dce3d8}
 #steps .now{background:#d9eea8;color:#173c2b}.controls{margin-top:18px}.controls input{flex:1}
 footer{font-size:13px;margin-top:18px;max-width:85ch}#reset{margin-top:20px}
-@media(max-width:800px){.layout{grid-template-columns:1fr;gap:12px}aside{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;padding:0}aside>div:first-child{grid-column:1/-1}section{padding:16px}.metrics{grid-template-columns:1fr 1fr}.line{flex-wrap:wrap}#phase{font-size:19px}.controls{gap:8px}button#play{min-width:68px;padding:9px}header b{letter-spacing:.06em}svg{margin:10px 0}}
+@media(max-width:800px){.layout{grid-template-columns:1fr;gap:12px}aside{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;padding:0}aside>div{min-width:0}aside>div:nth-child(-n+3){grid-column:1/-1}section{padding:16px}.metrics{grid-template-columns:1fr 1fr}.line{flex-wrap:wrap}#phase{font-size:19px}.controls{gap:8px}button#play{min-width:68px;padding:9px}header b{letter-spacing:.06em}svg{margin:10px 0}}
 </style>
 <main>
 <header><b>Matcha machine &nbsp; / &nbsp; Engineering simulation</b><button id="save">Export CSV</button></header>
 <h1>One bowl, step by step</h1>
 <div class="layout"><aside>
+<div><label class="tag" for="recipe">Recipe</label><select id="recipe"><option value="hot">Hot · 80 °C target</option><option value="cold">Chilled · no heat</option></select></div>
 <div><div class="tag">Test condition</div><select aria-label="Test condition" id="scenario"></select></div>
 <div><label for="setup" class="tag">Vessel and scale</label><select id="setup">
 <option value="0">90 g reference shell</option>
@@ -33,12 +34,13 @@ footer{font-size:13px;margin-top:18px;max-width:85ch}#reset{margin-top:20px}
 <option value="2">CAD · narrow bond</option>
 <option value="3">CAD · +0.15 g drift</option>
 <option value="4">CAD · −0.15 g drift</option>
+<option value="5">CAD · correlated drift</option>
 </select></div>
 <div><label for="inlet">Inlet <output id="a"></output></label><input id="inlet" type="range" min="5" max="35" value="20"></div>
 <div><label for="power">Heater <output id="b"></output></label><input id="power" type="range" min="140" max="220" step="5" value="200"></div>
 <div><label for="feed">Feed <output id="c"></output></label><input id="feed" type="range" min=".1" max="1" step=".01" value=".48"></div>
 <div><label for="bias">Probe bias <output id="d"></output></label><input id="bias" type="range" min="-5" max="5" step=".25" value="0"></div>
-<div><label for="loss">Line loss <output id="e"></output></label><input id="loss" type="range" min="0" max="10" step=".25" value="1"></div>
+<div><label for="loss">Line shift <output id="e"></output></label><input id="loss" type="range" min="0" max="10" step=".25" value="1"></div>
 <button id="reset">Restore defaults</button>
 </aside>
 <section>
@@ -49,9 +51,9 @@ footer{font-size:13px;margin-top:18px;max-width:85ch}#reset{margin-top:20px}
 <svg viewBox="0 0 640 213" role="img" aria-label="Wall, bulk water and lagged probe temperatures by elapsed seconds"><g id="graph"></g><path id="cursor" stroke="#203127" stroke-dasharray="4 3"/></svg>
 <div class="controls"><button id="play">Replay</button><input aria-label="Elapsed time" id="time" type="range" min="0" value="0"><span id="elapsed"></span></div>
 <div id="steps"></div>
-<small id="detail"></small>
+<small id="detail"></small><br><small id="balances"></small>
 </section></div>
-<footer>Model predictions only. Targets are 2.00 ±0.10 g tea, 60 ±2 g water and a 78–82 °C stream. The trace continues for five seconds after shutdown. Temperature in the cup, food safety and taste require physical testing. Try 6 °C line loss to see how a controller can complete a cycle and still miss the serving target.</footer>
+<footer>Model predictions only. Targets are 2.00 ±0.10 g tea, 60 ±2 g water and a 78–82 °C hot or 5–18 °C chilled stream. The chilled cycle uses supplied cold water. Line shift moves temperature toward room temperature. The trace continues for five seconds after shutdown. Temperature in the cup, food safety and taste require physical testing. Try a 6 °C line shift on hot or compare single-scale and correlated drift. Tea mass shows what landed in the model.</footer>
 </main>
 <script>
 'use strict';
@@ -71,6 +73,9 @@ function paint(){
   $('clock').textContent='Cycle '+(run.end/1000).toFixed(2)+' s';
   $('cursor').setAttribute('d','M'+(36+588*ms/run.last[0])+' 12v168');
   $('detail').textContent='Kettle '+tank.toFixed(1)+' g   ·   Whisk '+Math.round(rpm)+' rpm   ·   Lift '+Math.round(lift)+' mm   ·   Peak wall '+row[15].toFixed(1)+' °C';
+  $('balances').textContent=row[16] || row[17] ?
+    'At verification · Cup gain '+row[16].toFixed(3)+' g · Cassette loss '+row[17].toFixed(3)+' g · Diverted '+row[19].toFixed(3)+' g' :
+    'Waiting for settled readings from both balances.';
   for(const el of $('steps').children)el.classList.toggle('now',el.dataset.stage==stage);
   if(row===run.last){pause();$('play').textContent='Replay'}
 }
@@ -80,7 +85,11 @@ function refresh(){
     $('abcde'[i]).textContent=$(id).value+[' °C',' W',' g/s',' °C',' °C'][i];
     return +$(id).value;
   });
-  run=simulate(api,+$('scenario').value,...params,+$("setup").value);
+  const cold=$('recipe').value==='cold';
+  $('power').disabled=cold;
+  for(const n of [9,10,13,15,23])$('scenario').options[n].disabled=cold;
+  if($('scenario').selectedOptions[0].disabled)$('scenario').value=0;
+  run=simulate(api,+$('scenario').value,...params,+$('setup').value,cold);
   const fault=run.last[2];
   $('result').className=run.meets?'':'bad';
   $('result').textContent=fault?'Stopped at '+(run.end/1000).toFixed(2)+' s · '+trips[fault]+' fault. Commands withdrawn.':run.meets?'Completed · Dose, water mass and stream temperature within targets.':'Completed · At least one delivery target missed.';
@@ -106,8 +115,12 @@ function refresh(){
   $('time').max=run.frames.length-1;$('time').value=$('time').max;paint();
 }
 for(const id of ['scenario','setup',...settings])$(id).oninput=refresh;
+$('recipe').onchange=()=>{
+  $('inlet').value=$('recipe').value==='cold'?8:20;
+  refresh();
+};
 $('time').oninput=()=>{pause();paint()};
-$('reset').onclick=()=>{for(const id of settings)$(id).value=$(id).defaultValue;$('scenario').value=0;$('setup').value=0;refresh()};
+$('reset').onclick=()=>{for(const id of settings)$(id).value=$(id).defaultValue;$('scenario').value=0;$('setup').value=0;$('recipe').value='hot';refresh()};
 $('play').onclick=()=>{
   if(timer){pause();return}
   if($('time').value===$('time').max)$('time').value=0;
@@ -116,7 +129,7 @@ $('play').onclick=()=>{
 };
 $('save').onclick=()=>{
   const url=URL.createObjectURL(new Blob([[columns.join(','),...run.frames.map(csvRow)].join('\n')],{type:'text/csv'}));
-  const link=document.createElement('a');link.href=url;link.download='matcha-'+$('scenario').value+'.csv';link.click();
+  const link=document.createElement('a');link.href=url;link.download='matcha-'+$('recipe').value+'-'+$('scenario').value+'-'+$('setup').value+'.csv';link.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 refresh();

@@ -10,11 +10,13 @@ enum class Stage : std::uint8_t {
 };
 enum class Fault : std::uint8_t {
   None, Interlock, Cup, Sensor, Time, Powder, Shutter, Supply, Dry, Heater,
-  Temperature, Valve, Delivery, Lift, Motor
+  Temperature, Valve, Delivery, Lift, Motor, MassMismatch, Stream
 };
 
 struct Inputs {
   std::uint32_t ms{};
+  bool cold{}, cassetteOk{}, cassetteSettled{}, streamFresh{};
+  float cassetteG{}, streamC{};
   bool start{}, chainOk{}, cupPresent{}, scalesOk{}, settled{}, probesOk{};
   bool closedDry{}, closedHot{}, levelOk{}, heating{}, top{}, bottom{};
   float cupG{}, stableG{}, kettleG{}, waterC{}, wallC{}, rpm{};
@@ -31,6 +33,8 @@ struct Control {
   Fault fault = Fault::None;
   Demands out{};
   std::uint32_t entered{}, previous{}, started{}, badSpeedMs{};
+  bool cold{}, streamSeen{};
+  float cassetteTare{}, cassetteLoss{};
   float tare{}, dose{}, initialC{}, filledG{}, energyJ{}, pouredG{};
 };
 

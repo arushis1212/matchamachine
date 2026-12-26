@@ -1,5 +1,5 @@
-// Standalone Pico diagnostic image. UART0 reports two GPIO samples and a simulated brew.
-// Never connect actuators. Only UART and the HX711 clock have output functions.
+// Standalone Pico diagnostic image. UART0 reports three scale channels and a simulated brew.
+// Never connect actuators. Only UART and the HX711 clocks have output functions.
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -11,45 +11,48 @@
 #include "machine.h"
 
 namespace {
-constexpr uint DOUT = 2;
-constexpr uint SCK = 3;
+struct Channel {
+  const char* name;
+  uint data, clock;
+};
+constexpr Channel scales[] = {{"cup", 2, 3}, {"kettle", 4, 5}, {"cassette", 1, 13}};
 constexpr unsigned MAX_TICKS = 50000;
 
 // AVIA HX711, Fig. 2 and Table 3. Keep interrupts from stretching a high pulse into power-down.
-bool pulse() {
+bool pulse(Channel ch) {
   const auto irq = save_and_disable_interrupts();
-  gpio_put(SCK, true);
+  gpio_put(ch.clock, true);
   busy_wait_us_32(1);
-  const bool bit = gpio_get(DOUT);
-  gpio_put(SCK, false);
+  const bool bit = gpio_get(ch.data);
+  gpio_put(ch.clock, false);
   restore_interrupts(irq);
   busy_wait_us_32(1);
   return bit;
 }
 
-void checkScale() {
-  gpio_init(DOUT);
-  gpio_pull_up(DOUT);
-  gpio_init(SCK);
-  gpio_put(SCK, false);
-  gpio_set_dir(SCK, GPIO_OUT);
+void checkScale(Channel ch) {
+  gpio_init(ch.data);
+  gpio_pull_up(ch.data);
+  gpio_init(ch.clock);
+  gpio_put(ch.clock, false);
+  gpio_set_dir(ch.clock, GPIO_OUT);
 
   for (unsigned sample = 0; sample < 2; ++sample) {
     // Allow the longer startup settling interval of a 10 SPS module.
     const auto deadline = make_timeout_time_ms(500);
-    while (gpio_get(DOUT)) {
+    while (gpio_get(ch.data)) {
       if (time_reached(deadline)) {
-        std::puts("hx711 timeout");
+        std::printf("hx711 %s timeout\n", ch.name);
         return;
       }
       sleep_ms(1);
     }
     busy_wait_us_32(1);
     std::int32_t raw = 0;
-    for (unsigned i = 0; i < 24; ++i) { raw = raw * 2 + static_cast<int>(pulse()); }
-    pulse();  // select channel A, gain 128 again
+    for (unsigned i = 0; i < 24; ++i) { raw = raw * 2 + static_cast<int>(pulse(ch)); }
+    pulse(ch);  // select channel A, gain 128 again
     if (raw >= 0x800000) { raw -= 0x1000000; }
-    std::printf("hx711 counts=%ld\n", static_cast<long>(raw));
+    std::printf("hx711 %s counts=%ld\n", ch.name, static_cast<long>(raw));
     watchdog_update();
   }
 }
@@ -80,7 +83,11 @@ void simulate() {
 int main() {
   stdio_init_all();
   watchdog_enable(1000, true);
-  checkScale();
+  // GP1 is a scale input. Only the transmit side of UART0 is used.
+  for (const auto& ch : scales) {
+    watchdog_update();
+    checkScale(ch);
+  }
   simulate();
   while (true) {
     watchdog_update();

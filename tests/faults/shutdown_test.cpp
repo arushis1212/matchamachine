@@ -78,16 +78,6 @@ TEST_CASE("a forced-on switch cannot reheat the heel after completion") {
   CHECK(m.kettle.heatInJ == heat);
 }
 
-TEST_CASE("a biased balance can pass its own check while missing true mass") {
-  sim::Settings s{};
-  s.doseDriftG = 0.15;
-  auto m = sim::create(s);
-  while (m.control.stage < Stage::Done && m.ms < 430000) { sim::tick(m); }
-  REQUIRE(m.control.stage == Stage::Done);
-  CHECK(m.control.dose > 1.90F);
-  CHECK(m.powderG < 1.90);
-}
-
 TEST_CASE("closure feedback reflects the elapsed interval including the 250 ms boundary") {
   for (int ms : {240, 250, 260}) {
     sim::Settings s{};

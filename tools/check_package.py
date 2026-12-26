@@ -46,14 +46,15 @@ def verify():
     root = ET.parse(ROOT / "docs/wiring.svg").getroot()
     assert root.tag == "{http://www.w3.org/2000/svg}svg"
     cases = records("scenarios.csv")
-    assert len(cases) == 27 and sum(r["stage"] == "Fault" for r in cases) == 24
+    assert len(cases) == 32 and sum(r["stage"] == "Fault" for r in cases) == 29
     assert all(int(r["ms"]) - int(r["terminal_ms"]) == 5000 for r in cases)
     sensitivity = {r["case"]: r for r in records("sensitivity.csv")}
     assert len(sensitivity) == 11
     assert sensitivity["shell only"]["terminal_s"] == "293.36"
     assert sensitivity["shell area scaled bond"]["result"] == "fault"
     for case in ("positive dose drift", "negative dose drift"):
-        assert sensitivity[case]["result"] == "done" and sensitivity[case]["delivery_goals"] == "no"
+        assert sensitivity[case]["result"] == "fault" and sensitivity[case]["fault_id"] == "15"
+        assert float(sensitivity[case]["energy_J"]) == 0
     assert (ROOT / "cad/machine.step").read_bytes().rstrip().endswith(b"END-ISO-10303-21;")
     assert len(list((ROOT / "cad").glob("*.stl"))) == 2
     print(f"{checked} local references, {len(bom)} BOM rows (USD {total}), wiring SVG, "

@@ -6,7 +6,7 @@
 namespace matcha {
 namespace {
 bool invalid(const Inputs& i) {
-  return !std::isfinite(i.cupG) || !std::isfinite(i.stableG) || !std::isfinite(i.kettleG) ||
+  return !std::isfinite(i.cassetteG) || !std::isfinite(i.cupG) || !std::isfinite(i.stableG) || !std::isfinite(i.kettleG) ||
          !std::isfinite(i.waterC) || !std::isfinite(i.wallC) || !std::isfinite(i.rpm) ||
          i.waterC < 2 || i.wallC < 2 || i.rpm < 0 || i.kettleG < -2;
 }
@@ -33,11 +33,12 @@ Control stepBrew(const Control& before, const Inputs& i) {
   if (c.stage == Stage::Done || c.stage == Stage::Fault) { return c; }
   if (c.stage == Stage::Idle) {
     if (!i.start) { return c; }
+    c.cold = i.cold;
     c.started = i.ms;
     go(Stage::Check);
   } else if (dt > 50 || i.ms - c.started > 420000) { return trip(c, Fault::Time); }
 
-  if (!i.chainOk) { return trip(c, Fault::Interlock); }
+  if (i.cold != c.cold || !i.chainOk) { return trip(c, Fault::Interlock); }
   if (!i.cupPresent) { return trip(c, Fault::Cup); }
   if (!i.probesOk || invalid(i)) { return trip(c, Fault::Sensor); }
   if (i.waterC > 88 || i.wallC > 105) { return trip(c, Fault::Temperature); }
@@ -56,16 +57,18 @@ Control stepBrew(const Control& before, const Inputs& i) {
   }
   if (c.stage == Stage::Check) {
     if (i.ms - c.entered > 4000) { return trip(c, Fault::Sensor); }
-    if (i.scalesOk && i.settled && i.ms - c.entered >= 800) {
+    if (i.scalesOk && i.settled && i.cassetteOk && i.cassetteSettled && i.ms - c.entered >= 800) {
       if (i.stableG < 295 || i.stableG > 305) { return trip(c, Fault::Cup); }
       if (std::fabs(i.kettleG) > 1 || i.levelOk) { return trip(c, Fault::Supply); }
       if (i.waterC > 38 || i.wallC > 40) { return trip(c, Fault::Temperature); }
+      if (i.cassetteG < 50 || i.cassetteG > 800) { return trip(c, Fault::MassMismatch); }
+      c.cassetteTare = i.cassetteG;
       c.tare = i.stableG;
       go(Stage::Dose);
     }
     return c;
   }
-  if (!i.scalesOk) { return trip(c, Fault::Sensor); }
+  if (!i.scalesOk || !i.cassetteOk) { return trip(c, Fault::Sensor); }
   const float net = i.cupG - c.tare;
   if (net < -1 || net > 90) { return trip(c, Fault::Cup); }
   if (i.kettleG > 84) { return trip(c, Fault::Supply); }
@@ -80,6 +83,19 @@ Control stepBrew(const Control& before, const Inputs& i) {
       (std::fabs(water - c.pouredG) > 12 || std::fabs(c.filledG - i.kettleG - c.pouredG) > 2)) {
     return trip(c, Fault::Delivery);
   }
+  // Temperature is an independent, delayed outlet measurement, not a kettle estimate.
+  if (c.stage == Stage::Pour || c.stage == Stage::VerifyPour) {
+    if (i.streamFresh) {
+      const float lower = c.cold ? 5.0F : 78.0F;
+      const float upper = c.cold ? 18.0F : 82.0F;
+      if (!std::isfinite(i.streamC) || i.streamC < lower || i.streamC > upper) {
+        return trip(c, Fault::Stream);
+      }
+      c.streamSeen = true;
+    } else if (c.stage == Stage::Pour && (c.streamSeen || (age >= 300 && water > 0.5F))) {
+      return trip(c, Fault::Stream);
+    }
+  }
   switch (c.stage) {
     case Stage::Dose:
       if (age > 15000 || (age > 2000 && net < 0.1F) || net > 2.1F) { return trip(c, Fault::Powder); }
@@ -91,9 +107,14 @@ Control stepBrew(const Control& before, const Inputs& i) {
       break;
     case Stage::VerifyDose:
       if (age > 3000) { return trip(c, Fault::Powder); }
-      if (age >= 900 && i.settled) {
+      if (age >= 900 && i.settled && i.cassetteSettled) {
         c.dose = i.stableG - c.tare;
-        if (std::fabs(c.dose - 2) > 0.1F) { return trip(c, Fault::Powder); }
+        c.cassetteLoss = c.cassetteTare - i.cassetteG;
+        // Reserve 0.03 g of the 0.10 g budget for each installed scale.
+        if (std::fabs(c.dose - c.cassetteLoss) > 0.06F || std::fabs(c.cassetteLoss - 2) > 0.07F) {
+          return trip(c, Fault::MassMismatch);
+        }
+        if (std::fabs(c.dose - 2) > 0.07F) { return trip(c, Fault::Powder); }
         go(Stage::Fill);
       }
       break;
@@ -104,7 +125,8 @@ Control stepBrew(const Control& before, const Inputs& i) {
         if (!i.levelOk) { return trip(c, Fault::Dry); }
         c.filledG = i.kettleG;
         c.initialC = i.waterC;
-        go(Stage::Heat);
+        if (c.cold && (i.waterC < 5 || i.waterC > 17)) { return trip(c, Fault::Temperature); }
+        go(c.cold ? Stage::Pour : Stage::Heat);
       }
       break;
     case Stage::Heat:
@@ -126,13 +148,14 @@ Control stepBrew(const Control& before, const Inputs& i) {
     case Stage::Pour:
       if (age > 18000 || (age > 1500 && water < 2) || i.kettleG < 15 ||
           std::fabs(c.filledG - i.kettleG - water) > 3) { return trip(c, Fault::Delivery); }
-      if (i.waterC < 78 || i.waterC > 84) { return trip(c, Fault::Temperature); }
+      if (c.cold ? (i.waterC < 5 || i.waterC > 18) : (i.waterC < 78 || i.waterC > 84)) { return trip(c, Fault::Temperature); }
       if (water >= 59.7F) { go(Stage::VerifyPour); }
       else { c.out.valve = true; }
       break;
     case Stage::VerifyPour:
       if (age > 4000) { return trip(c, Fault::Delivery); }
       if (age > 800 && i.settled) {
+        if (!c.streamSeen) { return trip(c, Fault::Stream); }
         c.pouredG = i.stableG - c.tare - c.dose;
         if (std::fabs(c.pouredG - 60) > 2 || std::fabs(c.filledG - i.kettleG - c.pouredG) > 1) {
           return trip(c, Fault::Delivery);

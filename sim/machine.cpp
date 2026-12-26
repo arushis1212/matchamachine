@@ -40,12 +40,27 @@ matcha::Inputs observe(Machine& m) {
   m.cupScale = matcha::updateScale(m.cupScale,
       {rail ? 0x7fffff : counts(cup + jitter(m)), fresh && !lost, m.ms}, {});
   m.tankScale = matcha::updateScale(m.tankScale, {counts(m.kettle.waterG + jitter(m)), fresh, m.ms}, {});
+  // The dry channel has its own noise stream. A sample represents cassette + remaining tea.
+  m.drySeed = 1664525U * m.drySeed + 1013904223U;
+  const double dryNoise = (static_cast<double>(m.drySeed >> 8) / 8388608.0 - 1) * m.settings.noiseG;
+  const double shift = stage < Stage::Dose ? 0 : stage == Stage::Dose ?
+      std::min(1.0, (m.ms - m.control.entered) / 4000.0) : 1.0;
+  const double cassette = 450 + m.chargeG + m.settings.cassetteDriftG * shift;
+  const bool dryLost = f == Failure::DryScaleLost && stage >= Stage::Dose;
+  m.dryScale = matcha::updateScale(m.dryScale, {counts(cassette + dryNoise), fresh && !dryLost, m.ms}, {});
   const auto water = probe((f == Failure::Detached ? m.settings.roomC : m.kettle.probeC)
                            + m.settings.probeBiasC, f == Failure::OpenProbe, f == Failure::ShortProbe);
   const auto wall = probe(m.kettle.wallProbeC, false, false);
   matcha::Inputs i{};
   i.ms = m.ms;
   i.start = m.ms == 0;
+  i.cold = m.settings.cold;
+  i.cassetteOk = m.dryScale.health == matcha::ScaleHealth::Ok && m.dryScale.railedInARow == 0;
+  i.cassetteSettled = m.dryScale.isSettled;
+  i.cassetteG = m.dryScale.steadyG;
+  const double observed = m.streamHistory[(m.ms / 10) % m.streamHistory.size()];
+  i.streamFresh = observed != 0 && f != Failure::StreamLost;
+  i.streamC = static_cast<float>(observed + m.settings.streamBiasC);
   i.chainOk = !m.isolated && f != Failure::Guard && !(f == Failure::Leak && pouring && m.deliveredG > 5) &&
               !(f == Failure::Stop && stage == Stage::Whisk && m.rpm > 1500);
   i.cupPresent = m.cupPresent;
@@ -105,8 +120,14 @@ void tick(Machine& m) {
     openTime = 0;
   }
   const double rate = f == Failure::Bridge ? 0 : s.powderGps * static_cast<double>(o.auger);
-  m.pendingG += enabled && !m.dryClosed ? rate * DT : 0;
-  if (f == Failure::RunOn && m.control.stage == Stage::VerifyDose) { m.pendingG += DT; }
+  const bool runaway = f == Failure::RunOn && m.control.stage == Stage::VerifyDose;
+  const double emitted = std::min(m.chargeG, runaway ? DT : enabled && !m.dryClosed ? rate * DT : 0);
+  m.chargeG -= emitted;
+  m.dispensedG += emitted;
+  // Diversion is downstream of the weighed cassette (e.g. stray dust on the frame).
+  const double diverted = f == Failure::Retained ? emitted * 0.10 : 0;
+  m.retainedG += diverted;
+  m.pendingG += emitted - diverted;
   const double landed = m.pendingG * 0.125;
   m.pendingG -= landed;
   m.powderG += landed;
@@ -114,15 +135,18 @@ void tick(Machine& m) {
   const double fill = enabled && o.pump && f != Failure::EmptyTank ? std::min(s.pumpGps * DT, m.supplyG) : 0;
   m.supplyG -= fill;
   const double drain = f != Failure::Blocked ? std::min(s.valveGps * openTime, m.kettle.waterG) : 0;
+  auto& sample = m.streamHistory[(m.ms / 10) % m.streamHistory.size()];
+  sample = 0;
   if (drain > 0 && m.cupPresent) {
-    const double stream = m.kettle.waterC - s.lineLossC;
+    const double stream = m.kettle.waterC + std::clamp(s.roomC - m.kettle.waterC, -s.lineLossC, s.lineLossC);
+    sample = stream;
     m.streamHeat += drain * stream;
     m.deliveredG += drain;
     m.minimumStreamC = std::min(m.minimumStreamC, stream);
     m.maximumStreamC = std::max(m.maximumStreamC, stream);
   }
   const bool dry = f == Failure::Dry && m.control.stage == Stage::Heat && m.kettle.heatInJ > 1000;
-  m.appliedDuty = enabled ? duty : 0;
+  m.appliedDuty = enabled && !s.cold ? duty : 0;
   m.kettle = stepKettle(m.kettle, {m.appliedDuty, fill / DT, s.inletC,
                         dry ? m.kettle.waterG / DT : drain / DT, s.roomC}, s.thermal, DT);
   m.peakWallC = std::max(m.peakWallC, m.kettle.wallC);
