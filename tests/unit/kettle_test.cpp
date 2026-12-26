@@ -11,7 +11,8 @@ namespace {
 constexpr double DT = 0.01;
 
 Kettle run(Kettle kettle, const KettleInputs& in, const KettleParams& params, double seconds) {
-  for (double t = 0; t < seconds; t += DT) { kettle = stepKettle(kettle, in, params, DT); }
+  const auto steps = std::lround(seconds / DT);
+  for (long i = 0; i < steps; ++i) { kettle = stepKettle(kettle, in, params, DT); }
   return kettle;
 }
 
@@ -54,7 +55,13 @@ TEST_CASE("kettle: water boils at 100 C and boils away; it never gets hotter") {
 TEST_CASE("kettle: heating it empty is dangerous, and quickly") {
   const KettleParams params{};
   const Kettle dry = run(coldKettle(0.0, 20.0), {1.0, 0, 20, 0, 20}, params, 60.0);
-  CHECK(dry.wallC > 180.0);
+  // At 60 s even a lossless, isothermal 80 J/K assembly would only reach 170 C.
+  CHECK(dry.heaterC > 180.0);
+  CHECK(dry.wallProbeC < dry.wallC);
+  CHECK(storedJ(dry, params) + dry.heatLostJ ==
+        doctest::Approx(20.0 * (params.heaterJPerK + params.wallJPerK) + 12000.0));
+  const Kettle later = run(dry, {1.0, 0, 20, 0, 20}, params, 20.0);
+  CHECK(later.wallC > 180.0);
   CHECK(dry.heaterC > dry.wallC);
 }
 
@@ -74,7 +81,13 @@ TEST_CASE("kettle: cold water in and hot water out keep the books straight") {
   kettle.waterC = 80.0;
   const Kettle filled = run(kettle, {0, 5.0, 20.0, 0, 20}, params, 10.0);  // 50 g at 20 C
   CHECK(filled.waterG == doctest::Approx(100.0).epsilon(0.002));
-  CHECK(filled.waterC == doctest::Approx(50.0).epsilon(0.08));
+  CHECK(filled.waterC < 50.0);  // some heat went into the cold wall
+  CHECK(storedJ(filled, params) + filled.heatLostJ ==
+        doctest::Approx(storedJ(kettle, params) + 50.0 * 20.0 * WATER_J_PER_G_K));
+  KettleParams insulated = params;
+  insulated.wallToWaterWPerK = insulated.waterToRoomWPerK = 0;
+  const Kettle mixed = run(kettle, {0, 5, 20, 0, 20}, insulated, 10.0);
+  CHECK(mixed.waterC == doctest::Approx(50.0));
   const Kettle drained = run(filled, {0, 0, 20.0, 50.0, 20}, params, 5.0);
   CHECK(drained.waterG == doctest::Approx(0.0).epsilon(1e-6));  // cannot go negative
 }
@@ -87,4 +100,22 @@ TEST_CASE("kettle: the probe lags the water, as a steel-sheathed one does") {
   CHECK(soon.probeC < soon.waterC - 20.0);
   const Kettle later = run(kettle, {0, 0, 20, 0, 20}, params, 30.0);
   CHECK(std::fabs(later.probeC - later.waterC) < 1.0);
+}
+
+TEST_CASE("kettle: steam carries sensible and latent heat away") {
+  const KettleParams p{};
+  const Kettle start = coldKettle(60, 95);
+  const Kettle end = stepKettle(start, {1, 0, 20, 0, 20}, p, 120);
+  REQUIRE(end.steamG > 0);
+  CHECK(end.waterG + end.steamG == doctest::Approx(60));
+  CHECK(storedJ(end, p) + end.heatLostJ == doctest::Approx(storedJ(start, p) + end.heatInJ));
+}
+
+TEST_CASE("kettle: refill ignores stale temperature after draining") {
+  const KettleParams p{};
+  const Kettle empty = stepKettle(coldKettle(1, 90), {0, 0, 20, 200, 90}, p, DT);
+  REQUIRE(empty.waterG == 0);
+  const Kettle filled = stepKettle(empty, {0, 10, 15, 0, 20}, p, DT);
+  CHECK(filled.waterG == doctest::Approx(0.1));
+  CHECK(filled.waterC == doctest::Approx(15).epsilon(0.01));
 }

@@ -1,6 +1,6 @@
 # Handoff
 
-Written 25 December 2026. This is an early stop, not a finished prototype. There is no chosen design, 3D model, parts
+Started 25 December 2026. This is an early stop, not a finished prototype. There is no chosen design, 3D model, parts
 list, wiring or control program yet, and nothing physical has been built.
 
 ## The goal
@@ -18,20 +18,28 @@ in this repository.
 | `tests/emulator/chip.mjs` | Runs a real Pico binary on an emulated RP2040, including watchdog resets | Tested with `tools/smoke` |
 | `tests/emulator/devices/hx711.mjs` | A simulated HX711 scale chip, pulse by pulse | Tested alone, not yet wired to the emulated chip |
 | `tools/Dockerfile` | Compilers for the Pico and for WebAssembly | Works |
-| `sim/kettle.h`, `tests/unfinished/kettle_test.cpp` | Physics of the kettle, for testing the heater control against | **Half done.** The header and tests exist. `sim/kettle.cpp` does not |
+| `sim/kettle.cpp`, `tests/unit/kettle_test.cpp` | Physics of the kettle, for testing the heater control against | Nine unit tests pass. Parameters are estimates. |
 | `docs/research/` | Research notes with sources | Partial, see below |
 
 The firmware modules are plain C++17 with no hardware calls. Each function takes the old state and returns a new one, so
 the same code can run in tests, on the Pico and in a browser. The layer that talks to real pins has not been started.
 
-To finish the kettle, write `sim/kettle.cpp` and move its test into `tests/unit/`, where `make test` will pick it up.
+The kettle simulator uses steps of at most 10 ms and assumes well-mixed water boiling at 100 °C.
+Both water heat-transfer paths scale with fill below 50 g by default. This makes evaporation slow
+as the water runs out. Start empty or drain the kettle for dry-heating tests. The exposed probe
+tends toward room temperature by assumption. Validate these behaviors on a bench before relying on them.
+
+Two original test assumptions changed. A 200 W heater supplies 12 kJ in a minute, less than the
+12.8 kJ required to bring both dry components from 20 to 180 °C. The test checks the heater at
+60 seconds and the wall at 80 seconds. Equal masses of 80 and 20 °C water mix to 50 °C in isolation.
+With cold steel present the test accounts for energy transferred into the metal and room.
 
 ## Commands
 
-These all passed on 25 December 2026, on macOS with Apple silicon:
+The original toolchain ran on macOS with Apple silicon. The kettle update reran only the unit and device suites.
 
 ```bash
-make test                  # 19 test cases, with memory and undefined-behaviour checks
+make test                  # 28 test cases, with memory and undefined-behaviour checks
 npm install
 npm run test:devices       # 11 tests of the simulated scale chip
 docker build -t matcha-build tools        # about 12 minutes the first time
@@ -132,7 +140,7 @@ fused 24 V input, two heater outputs and two thermistor inputs. These notes come
 
 1. Finish the three remaining research tracks and run the fact-check.
 2. Choose a design and write down why, with the numbers.
-3. Finish the kettle, then simulate the rest of the machine: pumps, powder, scale and whisk.
+3. Simulate the rest of the machine: pumps, powder, scale and whisk.
 4. Write the brewing sequence and the safety supervisor, then the Pico layer.
 5. Test simulated brews, normal variation and failures such as a stuck heater, an empty tank or a missing bowl.
 6. Make the 3D model, parts list and wiring. Claude's 3D Builds artifact type was the candidate, as it exports STEP and STL.

@@ -1,6 +1,4 @@
 #pragma once
-// UNFINISHED: coldKettle and stepKettle are declared but not written. Their tests wait in tests/unfinished.
-//
 // Physics of the small steel kettle: heater, wall and water as three lumps of heat, plus boiling and running dry.
 // Parameters are estimates from geometry and handbook values, stated next to each number. Measure and replace them.
 
@@ -22,6 +20,9 @@ struct KettleParams {
   double wallProbeSeconds = 6.0;
 };
 
+// heatInJ counts electrical input. heatLostJ counts net room losses and escaping steam
+// relative to liquid at 0 C. Account for pumped liquid separately. When dry, waterC
+// holds its last value and the exposed probe relaxes toward room temperature.
 struct Kettle {
   double heaterC, wallC, waterC, waterG;
   double probeC, wallProbeC;           // what the sensors have caught up to
