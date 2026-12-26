@@ -67,6 +67,7 @@ build/heater-screen: tools/study/heater_screen.cpp $(CORE_SRC) $(SIM_SRC) $(HEAD
 # Local validation against the checked-in simulation and engineering records.
 .PHONY: check
 check: test
+	node web/build.mjs --check
 	python3 -B -m unittest discover -s tools/access
 	python3 -B -m unittest discover -s tools/metrology
 	python3 -B -m unittest discover -s tools/thermal

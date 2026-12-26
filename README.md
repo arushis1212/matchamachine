@@ -48,6 +48,8 @@ make check
 make study screen
 ```
 
+`make check` runs native tests, the published WebAssembly replay, offline instrument and guard checks, the HX711 device tests and package consistency checks. It needs no Docker image or Pico boot ROM. The replay compares the page, a digest of the embedded module and its C++ inputs, and every scenario row. This detects accidental drift. It cannot establish the origin of the binary. Rebuild after C++ changes.
+
 The full build also uses Docker. If the existing `matcha-build` image is available, skip the first command. The image build needs internet access. The subsequent compilation runs offline.
 
 ```sh

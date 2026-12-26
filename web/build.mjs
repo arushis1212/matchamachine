@@ -1,8 +1,25 @@
-import { readFileSync as read, writeFileSync as write } from 'node:fs';
+import { readFileSync as read, writeFileSync as write, readdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import { createHash } from 'node:crypto';
 
-const bytes = read('build/machine.wasm');
+const check = process.argv[2] === '--check';
+if (process.argv.length > (check ? 3 : 2)) throw new Error('Usage: node web/build.mjs [--check]');
+const published = check ? read('docs/simulator.html','utf8') : '';
+const embedded = published.match(/atob\('([a-zA-Z0-9+/=]+)'\)/);
+if (check && !embedded) throw new Error('Missing embedded simulator. Rebuild the WebAssembly page.');
+const bytes = check ? Buffer.from(embedded[1],'base64') : read('build/machine.wasm');
+
+// Record the source set and binary together to detect accidental drift, not provenance.
+const inputs = ['web/bridge.cpp'];
+for (const dir of ['firmware/core','sim']) {
+  for (const file of readdirSync(dir).sort()) {
+    if (/\.(cpp|h)$/.test(file)) inputs.push(dir+'/'+file);
+  }
+}
+const digest = createHash('sha256');
+for (const path of inputs) digest.update(path+'\0').update(read(path)).update('\0');
+const buildID = digest.update(bytes).digest('hex');
 const module = new WebAssembly.Module(bytes);
 assert.deepEqual(WebAssembly.Module.imports(module), []);
 const api = new WebAssembly.Instance(module).exports;
@@ -47,7 +64,15 @@ for (const setup of [1,2,3,4,5,6,7,8]) {
   assert.ok(!r.frames.some(row=>row[1]===5 || row[1]===6));
   results.push(['Chilled water',r.end,r.meets,csvRow(r.last)].join(','));
 }
-write('docs/scenarios.csv',results.join('\n')+'\n');
-const html = read('web/view.html','utf8').replace('/*MODEL*/',()=>model).replace('/*WASM*/',bytes.toString('base64'));
-write('docs/simulator.html',html);
-console.log('Verified',results.length-1,'scenarios. Wrote standalone simulator and scenario log.');
+const log = results.join('\n')+'\n';
+const html = read('web/view.html','utf8').replace('/*MODEL*/',()=>model)
+  .replace('/*WASM*/',bytes.toString('base64')).replace('/*BUILD*/',buildID);
+if (check) {
+  assert.ok(html === published, 'Simulator differs from its sources. Rebuild WebAssembly and run node web/build.mjs.');
+  assert.ok(log === read('docs/scenarios.csv','utf8'), 'Replayed results differ from docs/scenarios.csv');
+  console.log('Replayed',results.length-1,'published scenarios. HTML, model inputs and CSV agree.');
+} else {
+  write('docs/scenarios.csv',log);
+  write('docs/simulator.html',html);
+  console.log('Verified',results.length-1,'scenarios. Wrote standalone simulator and scenario log.');
+}
