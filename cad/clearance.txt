@@ -1,0 +1,25 @@
+Geometric checks · millimetres
+=============================
+
+PASS   79 component records, 127 solids, positive volumes and valid B-reps
+PASS   closed STL meshes with paired edges, [1812, 1812] triangles
+PASS   STEP reimport matches solid count and 330 × 252 × 338 bounding box
+PASS   STEP volume difference 0.66108 mm³ (<1 mm³)
+PASS   no positive interferences above 0.001 mm³ at either lift stop
+PASS   70 mm continuous vertical sweep against fixed parts
+PASS   clear vertical streams assuming open gate, nominal radii 6 and 4
+PASS   82 mm cup and 120 mm drawer withdrawal through open front
+PASS   pan capacity at 10 mm flood depth, subtracting feet: 792.2 mL
+       8 mm remaining static freeboard at that depth
+
+Analytical checks at nominal dimensions
+--------------------------------------
+Radial head-to-cup clearance                      40 − 20 − 8 = 12
+Floor gap, raised rim clearance               58 − 53 = 5, 128 − 113 = 15
+Head-to-powder and head-to-water clearance    9.38, 11.38
+Stream edge to inside rim, powder and water  3.47, 5.47
+Cup fill depth for 60 mL, no solids or whisk 11.94
+Kettle gross internal volume, before ports    165.0 mL
+Reservoir gross volume, before pickup         169.9 mL
+
+Envelope checks only. See README for assumptions and unresolved hazards.
