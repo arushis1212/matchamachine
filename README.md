@@ -8,6 +8,8 @@ A countertop prototype that measures loose matcha, heats a small batch of water 
 
 ## Start on the bench
 
+**Build the [dry practice jig](cad/rev04/JIG.md) first.** Four printable parts, four screws and four nuts let you check the assembly before buying a sensor. It is for light inert loads only.
+
 The [first physical setup](docs/prototype/BENCH-KIT.md) lists exact models for separate dry and cold measurements and an optional intact US kettle for a manual comparison. These are independent instruments. The automatic machine below is the simulation reference.
 
 ## Try a brew
