@@ -1,6 +1,6 @@
 # Integrated heater and protection candidates
 
-Supplier review, 26 December 2026. **Keep integrated heating on hold.** For the next simulation compare a single 100 W Thermo TECH 3326107 with two 75 W 3326100 heaters on a flat 110 mm square base. These are catalog parts with nominal DC data. No assembly has demonstrated adequate thermal coupling, fault protection, cleanability or delivery. No suppliers were contacted and no orders placed.
+Supplier review, 26 December 2026. **Keep integrated heating on hold.** A single 100 W Thermo TECH 3326107 falls short even on the ideal time estimate below. The [two-film experiment](../prototype/HEAT-TEST.md) tested two 75 W 3326100 heaters on a 110 mm square floor. All 32 nominal cases failed. These are catalog parts with nominal DC data. No assembly has demonstrated adequate thermal coupling, fault protection, cleanability or delivery. No suppliers were contacted and no orders placed.
 
 ## Which heaters fit?
 

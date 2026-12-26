@@ -73,3 +73,12 @@ check: test
 	python3 -B -m unittest discover -s tools/thermal
 	npm run test:devices
 	python3 tools/check_package.py
+
+# Two separately modeled heaters for the sloped 04B pan. No device interface.
+.PHONY: films
+films: build/paired-heater
+	./$< > build/heater-runs.csv
+	mv build/heater-runs.csv docs/prototype/heater-runs.csv
+build/paired-heater: tools/study/paired_heater.cpp $(CORE_SRC) $(SIM_SRC) $(HEADERS)
+	@mkdir -p build
+	$(CXX) $(CXXFLAGS) $< $(CORE_SRC) $(SIM_SRC) -o $@

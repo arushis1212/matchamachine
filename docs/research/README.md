@@ -22,6 +22,7 @@ After the narrow-band simulation failed, the [supplier review](heater-options.md
 | Can a stock heater fit? | [Film specifications, voltage corners and independent interruption](integrated-parts.md) |
 | What can resolve a small change under a heavy load? | [Balances, embedded weighing modules and timing](scale-parts.md) |
 | What can detect unsafe access and interrupt loads? | [Guard lock, stop, controller, contactors and brake](safety-parts.md) |
+| What fits the outlet and can detect shallow water? | [Dispense valve, level probes and interface limits](wet-parts.md) |
 
 Begin with the [independent bench kit](../prototype/BENCH-KIT.md). Part numbers identify candidates. Specifications on individual pieces do not establish that their combination works.
 

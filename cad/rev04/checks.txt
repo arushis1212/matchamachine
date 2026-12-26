@@ -1,0 +1,12 @@
+93 records and 141 solids
+No solid overlaps >0.001 cubic mm at lift 0 mm
+No solid overlaps >0.001 cubic mm at lift 70 mm
+Head and crossarm vertical travel 70 mm, independent shield travel 135 mm with head raised
+Cup gauge 176 mm wide after 2 mm lift clears opening with hatch fully removed
+weigh_plate: 51.53 g estimated aluminium before holes/fixtures
+LC3_adapter: 82.19 g estimated aluminium before holes/fixtures
+LC2_adapter: 52.84 g estimated aluminium before holes/fixtures
+Film-to-film minimum distance 2.00 mm at nominal size
+Vented shell mass excluding spout: 80.00 g at 7.9 g/cm³
+STEP volume delta 0.0163 cubic mm
+Overall W x D x H: 680.0 x 595.0 x 546.0 mm

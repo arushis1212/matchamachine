@@ -23,7 +23,7 @@ def records(filename):
 def verify():
     if not __debug__:
         raise RuntimeError("Run without -O to enable checks")
-    docs = list((ROOT / "docs").rglob("*.md")) + list(ROOT.glob("*.md")) + list((ROOT / "cad").glob("*.md"))
+    docs = list((ROOT / "docs").rglob("*.md")) + list(ROOT.glob("*.md")) + list((ROOT / "cad").rglob("*.md"))
     docs.extend((ROOT / "firmware").rglob("README.md"))
     docs.extend((ROOT / "tools").rglob("README.md"))
     checked = 0
