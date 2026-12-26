@@ -57,4 +57,14 @@ A smaller [Selco OM-212-QC](https://www.selcoproducts.com/product/12-disc-thermo
 
 [Thermowatt's beverage boiler](https://www.thermowatt.com/en/applications/coffee-and-beverage/beverage-complete-boiler.html) explicitly targets drinkable water and describes a custom stainless vessel, typically AISI 316, with brazed element and tailored connections. Its [separate beverage heater family](https://www.thermowatt.com/en/applications/coffee-and-beverage/beverage-heater.html) offers thermal-fuse options for phase-powered equipment. Neither page documents a protected 24 V DC assembly for this fill, dimensions or load. This is a manufacturer inquiry candidate only.
 
-The [unsent qualification request](../HEATER-RFQ.md) describes the earlier cylindrical envelope. A revised request would need to identify the chosen footprint and power, require venting and complete drainage, and cover brazes, coatings, seals, outlet, sensors and all other wetted surfaces for repeated hot potable-water use and cleaning. Refer to the [food-contact review](food-review.md) and [bench gates](../BENCH.md). No stock heater, combined module or limiter above resolves those gates.
+The [04C qualification request](../HEATER-RFQ.md) asks about the deeper custom pan, power tolerance, venting, complete drainage and repeated hot potable-water use. See the [food-contact review](food-review.md) and [bench gates](../BENCH.md). The request is unsent and all qualification gates remain open.
+
+### Complete-appliance cross-check
+
+Three near matches illustrate why the voltage and nominal capacity are insufficient.
+
+- The [Handpresso Handcoffee Truck](https://www.handpresso.com/en/new-handcoffee-truck-24v-317.html) works at 24 V DC, 140 W and an 80 mL fill. Its [operating instructions](https://www.handpresso.com/en/index.php?controller=attachment&id_attachment=5#page=4) involve 2 bar and manual inversion. Reject it for an atmospheric gravity dispenser.
+- The [DTS WH2480A1](https://dts-design.de/wp-content/uploads/2020/11/Boiler-Water-Heater-for-Cup-Filler-WH2480A1.pdf#page=1) is a 24 V **AC**, 80 W unit limited to 70 °C. Its model code cannot establish electrical or temperature compatibility.
+- The [Whispaire WB25241](https://www.whispaire.co.uk/tea-mate-wb.html) has a low-water shutdown and thermal fuse, but the 24 V variant is 400 W and 2.5 L. Its power alone exceeds the earlier supply. An 80 g minimum batch is unverified.
+
+No reviewed stock appliance is authorized for conversion. Use a separate, intact [manual kettle](../prototype/BENCH-KIT.md) for a reference. The integrated path requires written evidence for a complete vented module.

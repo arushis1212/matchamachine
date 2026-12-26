@@ -63,14 +63,21 @@ def trial():
         if k=='LC2_adapter':
             assert 20 < grams < 3010
         else: assert grams < 100
-    for i in (-1,1):
-        film=bodies[f'heater_3326100_{i}']
-        assert abs(film.Volume()-8000)<.01
-    gap=bodies['heater_3326100_1'].distance(bodies['heater_3326100_-1'])
-    assert abs(gap-2)<1e-5
-    out.append(f'Film-to-film minimum distance {gap:.2f} mm at nominal size')
+    if a.CUSTOM:
+        reserve=bodies['OEM_element_space']
+        assert abs(reserve.Volume()-36000)<.01
+        gap=min(reserve.distance(bodies[f'pan_rail{i}']) for i in (-1,1))
+        assert gap >= 1.99
+        out.append(f'Heater envelope to rail gap: {gap:.2f} mm')
+    else:
+        for i in (-1,1):
+            film=bodies[f'heater_3326100_{i}']
+            assert abs(film.Volume()-8000)<.01
+        gap=bodies['heater_3326100_1'].distance(bodies['heater_3326100_-1'])
+        assert abs(gap-2)<1e-5
+        out.append(f'Film-to-film minimum distance {gap:.2f} mm at nominal size')
     out.append(f'Vented shell mass excluding spout: {bodies["vented_pan"].Volume()*.0079:.2f} g at 7.9 g/cm³')
-    path=a.HERE/'layout.step'
+    path=a.HERE/(a.STEM+'.step')
     imported=cq.importers.importStep(str(path)).val()
     assert len(imported.Solids())==len(assembly.Solids())
     error=abs(imported.Volume()-assembly.Volume())
@@ -85,4 +92,4 @@ if __name__=='__main__':
     if not __debug__: raise RuntimeError('Checks require assertions')
     result='\n'.join(trial())+'\n'
     print(result)
-    (a.HERE/'checks.txt').write_text(result,encoding='utf-8')
+    (a.HERE/('custom-checks.txt' if a.CUSTOM else 'checks.txt')).write_text(result,encoding='utf-8')

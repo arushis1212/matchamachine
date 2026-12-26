@@ -69,6 +69,7 @@ build/heater-screen: tools/study/heater_screen.cpp $(CORE_SRC) $(SIM_SRC) $(HEAD
 check: test
 	node web/build.mjs --check
 	python3 -B -m unittest discover -s tools/access
+	python3 -B -m unittest discover -s tools/bench
 	python3 -B -m unittest discover -s tools/metrology
 	python3 -B -m unittest discover -s tools/thermal
 	npm run test:devices
@@ -80,5 +81,13 @@ films: build/paired-heater
 	./$< > build/heater-runs.csv
 	mv build/heater-runs.csv docs/prototype/heater-runs.csv
 build/paired-heater: tools/study/paired_heater.cpp $(CORE_SRC) $(SIM_SRC) $(HEADERS)
+	@mkdir -p build
+	$(CXX) $(CXXFLAGS) $< $(CORE_SRC) $(SIM_SRC) -o $@
+
+.PHONY: vessel
+vessel: build/vessel
+	./$< > build/vessel.csv
+	mv build/vessel.csv docs/prototype/vessel.csv
+build/vessel: tools/study/vessel.cpp $(CORE_SRC) $(SIM_SRC) $(HEADERS)
 	@mkdir -p build
 	$(CXX) $(CXXFLAGS) $< $(CORE_SRC) $(SIM_SRC) -o $@

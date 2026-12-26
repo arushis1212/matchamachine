@@ -25,7 +25,8 @@ def paste(scene,x,y):
     paper.paste(scene,(x,y),scene)
 
 
-label(80,50,'MATCHA    /    04B      •      MECHANICAL REVIEW',25,True,accent)
+rev = '04C' if a.CUSTOM else '04B'
+label(80,50,f'MATCHA    /    {rev}      •      MECHANICAL REVIEW',25,True,accent)
 label(80,96,'Three independent load paths',58,True)
 label(2375,55,'UNPOWERED FIT STUDY',26,True,accent,'ra')
 label(2375,110,'Millimetres    /    Nominal envelopes',25,False,sub,'ra')
@@ -44,14 +45,20 @@ for i,(title,detail) in enumerate([
     label(1630,300+110*i,title,29,True)
     label(1630,342+110*i,detail,27,False,sub)
 line(1630,660,2380,660)
-label(1630,708,'02     /     HEATER FOOTPRINT',25,True,accent)
-hot={k:v for k,v in data.items() if k.startswith(('heater_','vented_pan','outlet_transition'))}
-paste(render.render(hot,750,455,4.02,(.38,-.65,-1),(205,-16,275)),1630,768)
-label(1630,1238,'Two 100 × 50 dry-side films',31,True)
-label(1630,1296,'110 × 110 floor    ·    2 gap    ·    3° slope',25,False,sub)
-label(1630,1342,'75 W each at 24 V nominal',26,False,sub)
-label(1630,1391,'Failed nominal cycle study. Keep unpowered.',25,True,accent)
+label(1630,708,'02     /     CUSTOM VESSEL REQUEST' if a.CUSTOM else '02     /     HEATER FOOTPRINT',25,True,accent)
+hot={k:v for k,v in data.items() if k.startswith(('heater_','OEM_element','vented_pan','outlet_transition'))}
+paste(render.render(hot,750,455,5.0 if a.CUSTOM else 4.02,(.38,-.65,-1),(a.XW,-16,275)),1630,768)
+if a.CUSTOM:
+    label(1630,1238,'60 × 60 × 10 heater space',31,True)
+    label(1630,1296,'70 × 70 floor   ·   38 walls   ·   3° slope',25,False,sub)
+    label(1630,1342,'24 V DC   /   200 W inquiry',26,False,sub)
+    label(1630,1391,'No verified module. Keep unpowered.',25,True,accent)
+else:
+    label(1630,1238,'Two 100 × 50 dry-side films',31,True)
+    label(1630,1296,'110 × 110 floor    ·    2 gap    ·    3° slope',25,False,sub)
+    label(1630,1342,'75 W each at 24 V nominal',26,False,sub)
+    label(1630,1391,'Failed nominal cycle study. Keep unpowered.',25,True,accent)
 line(80,1495,2380,1495)
 label(80,1523,'Fit and access review only. No fabrication release for powered or food use.',25,False,sub)
-label(2375,1523,'REV 04B     /     01',25,True,sub,'ra')
-paper.save(a.HERE/'layout.png',optimize=True)
+label(2375,1523,f'REV {rev}     /     01',25,True,sub,'ra')
+paper.save(a.HERE/(a.STEM+'.png'),optimize=True)

@@ -1,0 +1,30 @@
+ref,group,manufacturer,order_code,qty,currency,unit_price,status,scope,reviewed_utc,source,evidence
+LC1,scale,Sartorius,WZB1403-NC,1,,,quote,Cup module including matched controller,2026-12-26,https://shop.sartorius.com/ww/p/precision-oem-weigh-cells-wzb1403-nc/WZB1403-NC,docs/research/scale-parts.md
+LC2,scale,A&D,AD-4212C-3000,1,USD,4464.00,budget,Water pan module – two price snapshots,2026-12-26,https://www.dscbalances.com/products/a-d-ad-4212c-3000-ad-4212c-series-production-weighing-system,docs/research/scale-parts.md
+LC3,scale,Sartorius,WZB1403-NC,1,,,quote,Dry cassette module including matched controller,2026-12-26,https://shop.sartorius.com/ww/p/precision-oem-weigh-cells-wzb1403-nc/WZB1403-NC,docs/research/scale-parts.md
+S1,guard,Pilz,772100,1,USD,1317.13,hold,PNOZ m B0,2026-12-26,https://us.rs-online.com/product/pilz/772100/72333174/,docs/research/safety-parts.md
+S1T,guard,Pilz,750008,1,USD,93.92,hold,Terminals if sold separately,2026-12-26,https://us.rs-online.com/product/pilz/750008/72279238/,docs/research/safety-parts.md
+S2,guard,Pilz,6K000016,1,EUR,305.80,hold,Coded lock with actuator b,2026-12-26,https://www.automation24.com/safety-guard-lock-pilz-6k000016-psen-mlm-ba-2-1-unit-b,docs/research/safety-parts.md
+S2B,guard,Pilz,6K000021,1,EUR,30.20,hold,Accessory set subject to profile fit,2026-12-26,https://www.automation24.com/safety-guard-lock-pilz-6k000016-psen-mlm-ba-2-1-unit-b,docs/research/safety-parts.md
+S2C,guard,Pilz,540319,1,,,quote,Lock cable – verify plug and route,2026-12-26,https://www.pilz.com/en-INT/eshop/product/6K000016,docs/research/safety-parts.md
+ES,guard,Pilz,400453,1,USD,220.32,hold,Stop only as shown on STEP,2026-12-26,https://us.rs-online.com/product/pilz/400453/72247090/,docs/research/safety-parts.md
+ESC,guard,Pilz,630310,1,USD,52.80,hold,Stop cord – confirm keying,2026-12-26,https://us.rs-online.com/product/pilz/630310/72269361/,docs/research/safety-parts.md
+K1-K2,guard,Siemens,3RT2015-1BB42,2,USD,28.15,hold,Cold test load only pending validation,2026-12-26,https://www.tme.com/us/en-us/details/3rt2015-1bb42/contactors-main-modules/siemens/,docs/research/safety-parts.md
+KS,guard,Siemens,3RT2916-1BB00,2,USD,6.81,hold,Coil suppression – remeasure dropout,2026-12-26,https://www.tme.com/us/en-us/details/3rt2916-1bb00/contactors-accessories/siemens/,docs/research/safety-parts.md
+GB,alternative,Pilz,G1000001,1,,,quote,Operator station instead of ES and ESC pair with GBC,2026-12-26,https://www.pilz.com/en-INT/eshop/product/G1000001,docs/research/safety-parts.md
+GBC,alternative,Pilz,570351,1,,,quote,12-pin 3 m GB cord,2026-12-26,https://www.pilz.com/en-INT/eshop/product/570351,docs/research/safety-parts.md
+BX,cabinet,Rittal,1059000,1,,,quote,AX separate enclosure with mounting plate,2026-12-26,https://www.rittal.com/us-en_US/products/PG20231215SCH101/PG20231512SCH301/PRO70743?variantId=1059000,cad/rev04/CABINET.md
+PS,cabinet,PULS,CP20.241,1,,,quote,Dedicated protective supply – availability unresolved,2026-12-26,https://products.pulspower.com/us/mwdownloads/download/link/id/95/#page=4,cad/rev04/CABINET.md
+DIN,cabinet,Phoenix Contact,0801733,1,,,quote,Two metre rail – check pack quantity,2026-12-26,https://www.phoenixcontact.com/en-us/products/din-rail-ns-35-75-perf-2000mm-0801733,cad/rev04/CABINET.md
+DUCT,cabinet,Phoenix Contact,3240192,2,,,quote,Two metre duct lengths with lids,2026-12-26,https://www.phoenixcontact.com/en-us/products/wiring-duct-cd-40x60-3240192,cad/rev04/CABINET.md
+IO,motion,Pilz,772142,1,USD,926.78,budget,Provisional expansion – confirm number and terminals,2026-12-26,https://us.rs-online.com/product/pilz/pnoz-m-ef-8di4do/72018322/,docs/research/safety-parts.md
+MM,motion,Pilz,772170,1,,,quote,Single axis monitor – no encoder selected,2026-12-26,https://www.pilz.com/en-INT/eshop/product/772170,docs/research/safety-parts.md
+BR,motion,Miki Pulley,BXR-020-10LE-014-P,1,,,quote,Static holding only – hub unverified,2026-12-26,https://www.mikipulley-us.com/electromagnetic-brakes-e.m./spring-actuated-brakes/bxr-le-model-brake/bxr-le-press-fit-hub/bxr-020-10le-014-p,docs/research/safety-parts.md
+BC,motion,Miki Pulley,BEM-24ESN7-120N,1,,,quote,Matching brake controller – check combination,2026-12-26,https://www.mikipulley.co.jp/en/electromagnetic-clutches-brakes/offbrakes/holding/bxr-le,docs/research/safety-parts.md
+H1A-H1B,film,Thermo TECH,3326100,2,GBP,20.66,reject,Layout comparison only – failed nominal test,2026-12-26,https://www.rapidonline.com/thermo-technologies-3326100-tech-silicone-heating-foil-24-v-75-w-ipx7-100x50-mm-07-6938,docs/research/integrated-parts.md
+HV,vessel,Thermowatt,custom beverage boiler,1,,,inquiry,Alternative complete protected vessel – no confirmed SKU,2026-12-26,https://www.thermowatt.com/en/applications/coffee-and-beverage/beverage-complete-boiler.html,docs/research/integrated-parts.md
+LA-LB,thermal,JUMO,00548737,2,USD,933.28,hold,Independent supervisory candidates for film comparison only,2026-12-26,https://www.jumo.net/attachments/JUMO/attachmentdownload?id=1333649#page=14,docs/research/integrated-parts.md
+FA-FB,thermal,SCHOTT SEFUSE,SM110A0,2,,,hold,One per film under study – no installed temperature margin,2026-12-26,https://media.schott.com/api/public/content/ff224fc379ec4eb09a770a547ac50b04#page=13,docs/research/integrated-parts.md
+V,water,A.u.K. Müller,46.008.101,1,,,quote,24 V DC exact valve suffix and vent needed,2026-12-26,https://www.akmueller.de/en/products/detail/dispense-valve-dn-8-46-008-101,docs/research/wet-parts.md
+LLO-LHI,water,Gicar,TL10/B TFL,2,,,quote,Point probes – geometry unresolved,2026-12-26,https://gicarsrl.com/en/product/tl10-b-tl10-b-tfl/,docs/research/wet-parts.md
+LI,water,Omron,K8AK-LS1 24 VAC/DC,1,USD,222.16,hold,One channel study only – contact minimum issue,2026-12-26,https://us.rs-online.com/product/omron-automation/k8ak-ls1-24vac-dc/70454839/,docs/research/wet-parts.md

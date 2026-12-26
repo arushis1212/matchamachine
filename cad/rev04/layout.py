@@ -1,4 +1,4 @@
-"""04B unpowered packaging study. All dimensions in mm. Run with the CAD environment."""
+"""04B and 04C unpowered packaging study. All dimensions in mm. Run with the CAD environment."""
 from pathlib import Path
 from math import sin, cos, radians
 import sys
@@ -14,7 +14,9 @@ FOIL = "c57243"
 BODY = "648b82"
 LOW = "b43d2d"
 Z_DELTA = 62.5
-XW = 205
+CUSTOM = "--custom" in sys.argv
+STEM = "custom" if CUSTOM else "layout"
+XW = 185 if CUSTOM else 205
 Y = -16
 
 
@@ -37,8 +39,13 @@ def base():
     add("PSEN_b_tongue",box(131,-196.5,133,30.4,55,35.5),GOLD,DOOR)
     add("fixed_bracket",box(153,-148.8,74,13.6,30.4,157.5),STEEL)
     add("fixed_stanchion",box(153,-148.8,12,13.6,30.4,62),STEEL)
-    add("PIT_400453_case",box(-300,-255,218,72,50,103),GOLD)
-    add("PIT_400453_cap",rod((-300,-280,269.5),(-300,-315,269.5),27.5),LOW)
+    if CUSTOM:
+        # Whole projection reserve. The control layout and cable exit need a supplier print.
+        add("G1000001_body",box(-300,-250,128,40,40,293),GOLD)
+        add("G1000001_operator_space",box(-300,-292.5,128,60,45,293),LOW)
+    else:
+        add("PIT_400453_case",box(-300,-255,218,72,50,103),GOLD)
+        add("PIT_400453_cap",rod((-300,-280,269.5),(-300,-315,269.5),27.5),LOW)
     # Retracted roof gate, parked position translates by +135 in Y.
     add("access_shield",box(0,-135,183,140,130,3,4),BODY)
     for i in (-1,1):
@@ -116,22 +123,29 @@ def water():
     # Hinge the floor around its centre. Positive X is uphill. Independent leads exit on the right.
     def pitch(s):
         return s.rotate((0,0,0),(0,1,0),-3).translate((x,y,270))
-    pan=box(0,0,-.5,111,111,18.5).cut(box(0,0,0,110,110,20))
-    slot=box(-55.25,0,0.5,2,12,2)
+    side,depth = (70,38) if CUSTOM else (110,18)
+    half=side/2
+    pan=box(0,0,-.5,side+1,side+1,depth+.5).cut(box(0,0,0,side,side,depth+2))
+    slot=box(-half-.25,0,0.5,2,12,2)
     add("vented_pan",pitch(pan.cut(slot)))
+    if CUSTOM:
+        add("OEM_element_space",pitch(box(0,0,-10.5,60,60,10)),FOIL)
+        for i in (-1,1):
+            add(f"probe_mount_space_{i}",cyl(x-18,y+i*17,316,12.5,75),GOLD)
     for i in (-1,1):
-        add(f"heater_3326100_{i}",pitch(box(0,26*i,-2.1,100,50,1.6)),FOIL)
-        # Support only outside the two bonds. The shoe top follows the actual slope.
-        shoe=box(x,y+i*54,250,70,2,30).cut(pitch(box(0,54*i,-.5,100,10,40)))
+        if not CUSTOM:
+            add(f"heater_3326100_{i}",pitch(box(0,26*i,-2.1,100,50,1.6)),FOIL)
+        rail_y=i*(half-2 if CUSTOM else half-1)
+        shoe=box(x,y+rail_y,250,side-40,2,30).cut(pitch(box(0,rail_y,-.5,100,10,40)))
         add(f"pan_rail{i}",shoe,STEEL)
-    start=(x-55.5*cos(radians(3))-1.5*sin(radians(3)),y,270-55.5*sin(radians(3))+1.5*cos(radians(3)))
+    start=(x-(half+.5)*cos(radians(3))-1.5*sin(radians(3)),y,270-(half+.5)*sin(radians(3))+1.5*cos(radians(3)))
     # Müller 46.008.101. The outline is a keep-out, not a valve solid or a flow model.
     # Outlet x=65. Reserve +55 for inlet and -30 for control, with +/-25 lateral.
     keepout=box(77.5,y,216,85,50,120)
     add("Muller_46_008_101_clearance",keepout,GREEN)
     add("vent_clearance",box(77.5,y,336,85,50,168),GLASS)
     pipe=rod((start[0]-4,y,start[2]),(120,y,264),7).cut(keepout)
-    transition=pitch(box(-60,0,-2.5,9,18,9)).cut(pipe)
+    transition=pitch(box(-half-5,0,-2.5,9,18,9)).cut(pipe)
     add("outlet_transition_reserve",transition,BODY)
     add("inlet_reserve",pipe,STEEL)
     # The post-seat tail introduces an uncontrolled dose. No claim of physical fit at the barb.
@@ -140,9 +154,10 @@ def water():
     add("cold_store",cyl(205,-155,12,26,91),GLASS)
     add("cold_cap",cyl(205,-155,103,27,6),GREEN)
     add("pump_reserve",box(270,-140,12,44,76,44,4),DARK)
-    add("air_gap_fill",rod((x,120,320),(x,Y,320),4).fuse(cyl(x,Y,308,4,12)),STEEL)
-    add("fill_cross",box(248,148,329,86,24,12),BODY)
-    add("fill_mast",box(291,148,12,16,20,317),STEEL)
+    dz=25 if CUSTOM else 0
+    add("air_gap_fill",rod((x,120,320+dz),(x,Y,320+dz),4).fuse(cyl(x,Y,308+dz,4,12)),STEEL)
+    add("fill_cross",box((291+x)/2,148,329+dz,291-x,24,12),BODY)
+    add("fill_mast",box(291,148,12,16,20,317+dz),STEEL)
     add("fill_support",box(x,140,215,23,40,114,4),LIGHT)
 
 
@@ -158,5 +173,5 @@ def build():
 
 if __name__ == "__main__":
     build()
-    old.assembly().export(str(HERE / 'layout.step'))
+    old.assembly().export(str(HERE / (STEM+'.step')))
     print(len(parts),"component records")
