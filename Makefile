@@ -47,3 +47,11 @@ study: build/thermal
 build/thermal: tools/study/thermal.cpp $(CORE_SRC) $(SIM_SRC) $(HEADERS)
 	@mkdir -p build
 	$(CXX) $(CXXFLAGS) tools/study/thermal.cpp $(CORE_SRC) $(SIM_SRC) -o $@
+
+# Run inside the compiler image. Only .bin files are needed, so skip picotool's online fetch.
+.PHONY: embedded
+embedded: wasm
+	cmake -S tools/smoke -B build/smoke -G Ninja -DCMAKE_BUILD_TYPE=Release -DPICO_NO_PICOTOOL=1
+	ninja -C build/smoke
+	cmake -S firmware/pico -B build/pico -G Ninja -DCMAKE_BUILD_TYPE=Release -DPICO_NO_PICOTOOL=1
+	ninja -C build/pico

@@ -1,8 +1,57 @@
 # Matcha machine
 
-A prototype of an automatic matcha machine: a coffee machine, but for matcha.
+A countertop prototype that measures loose matcha, heats a small batch of water and whisks one cup. **The design runs in simulation. No physical machine has been built or cleared for use.**
 
-**Early work in progress.** So far there is some research, a few tested pieces of firmware and a way to run Pico
-firmware on an emulated chip. There is no finished design yet, and nothing has been built.
+![Dimensioned mechanical concept with powder cassette, retractable whisk and gravity-fed kettle](cad/overview.png)
 
-Picking this up? Start with [HANDOFF.md](HANDOFF.md).
+[Offline cycle simulator](docs/simulator.html) · [STEP assembly](cad/machine.step) · [Design decisions](docs/DESIGN.md) · [Research and reviews](docs/research/README.md) · [Bench plan](docs/BENCH.md)
+
+## Try a brew
+
+Download [simulator.html](https://raw.githubusercontent.com/arushis1212/matchamachine/main/docs/simulator.html) and open the saved file in a modern browser with WebAssembly enabled. Everything runs locally. Select **Replay**, jump to a stage or export the full trace as CSV. Change the vessel to **238 g CAD shell**, then **CAD · narrow bond** to see why heater contact matters. Try **Valve stuck open** to see what happens after power is cut.
+
+## What passed and what failed
+
+The [reference recipe](docs/research/preparation-science.md) uses 2 g sifted matcha, 60 mL of water at 80 °C and 15 seconds of hand whisking. The engineering case approximates that volume with 60 g and uses a powered steel head. Neither foam nor taste is modeled.
+
+| Virtual test | Result |
+|---|---|
+| 90 g reference shell | 265.48 s, 1.978 g tea, 59.94 g water, 80.11 °C mean stream |
+| Estimated 238 g CAD shell, unchanged heat transfer | 293.36 s, 32.22 kJ heater input |
+| CAD shell, heat transfer scaled to the narrow contact area | Heater fault before pouring |
+| Scale shifts by +0.15 g | Controller accepts 1.826 g, outside the dose target |
+| 64 operating combinations | All met modeled delivery goals within the tested range |
+| 24 injected faults | All latched off commands. A jammed valve still discharged almost 80 g |
+
+See [results and limitations](docs/RESULTS.md), [fault scenarios](docs/scenarios.csv) and [sensitivity study](docs/sensitivity.csv). The heater interface, protective chain and metrology remain open engineering problems. Do not fabricate a powered appliance from this concept.
+
+## Engineering package
+
+- [Seven research tracks and fact-checks](docs/research/README.md) cover products, prior art, preparation, powders, whisking, heating and hygiene. Unverified claims are excluded from requirements.
+- [Mechanical study](cad/README.md) includes parametric CadQuery sources, STEP, dry-fit cable cover STLs and [clearance results](cad/clearance.txt). Envelope with catch pan is 330 × 252 × 338 mm.
+- [Hardware review](docs/HARDWARE.md), [functional wiring diagram](docs/wiring.svg) and [37-line parts list](docs/bom.csv). The $2,883.95 planning total includes $2,756 in unquoted allowances. It is not a purchase quote.
+- [C++17 controller](firmware/core/brew.cpp), [plant model](sim/machine.cpp) and [Pico diagnostics](firmware/pico/main.cpp). No actuator outputs are connected in the diagnostic image.
+- [Bench protocol](docs/BENCH.md) and [blank trial log](docs/trials.csv) separate future measurements from simulation output.
+
+## Run the checks
+
+Use a C++17 compiler with AddressSanitizer and UndefinedBehaviorSanitizer, make and Node.js 20 or newer. From the project root run
+
+```sh
+make test
+make study
+npm ci --ignore-scripts
+npm run test:devices
+```
+
+The full build also uses Docker. If the existing `matcha-build` image is available, skip the first command. The image build needs internet access. The subsequent compilation runs offline.
+
+```sh
+docker build -t matcha-build tools
+docker run --rm --network none -v "$PWD":/work -w /work matcha-build make embedded
+node web/build.mjs
+npm run test:emulator
+python3 tools/check_package.py
+```
+
+The emulator downloads and checksum-checks the Raspberry Pi boot ROM on first run. It runs a watchdog test and a diagnostic Pico binary with a pulse-level simulated HX711. Two GPIO readings are checked separately from the accelerated closed-loop simulation. No flashing is required. See [CAD instructions](cad/README.md#reproduce) for separate Python dependencies and [handoff](HANDOFF.md) for remaining work.
