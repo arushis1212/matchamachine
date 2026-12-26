@@ -1,0 +1,1 @@
+run_id,assembly_rev,trial,instrument_id,calibration_ref,receiver_id,room_C,relative_humidity_pct,before_g,loaded_g,after_transfer_g,received_before_g,received_after_g,bound_g,kettle_set_C,seconds_after_ready,receiver_C,temperature_bound_C,result,notes

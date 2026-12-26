@@ -6,6 +6,10 @@ A countertop prototype that measures loose matcha, heats a small batch of water 
 
 [Offline cycle simulator](docs/simulator.html) · [STEP assembly](cad/machine.step) · [Design decisions](docs/DESIGN.md) · [Research and reviews](docs/research/README.md) · [Bench plan](docs/BENCH.md)
 
+## Start on the bench
+
+The [first physical setup](docs/prototype/BENCH-KIT.md) lists exact models for separate dry and cold measurements and an optional intact US kettle for a manual comparison. These are independent instruments. The automatic machine below is the simulation reference.
+
 ## Try a brew
 
 Download [simulator.html](https://raw.githubusercontent.com/arushis1212/matchamachine/main/docs/simulator.html) and open the saved file in a modern browser with WebAssembly enabled. Everything runs locally. Select **Replay**, jump to a stage or export the full trace as CSV. Select **Chilled** for an 8 °C inlet with the heater disabled. In the hot recipe, change the vessel to **238 g CAD shell**, then **CAD · narrow bond** to see why heater contact matters. Try **CAD · 222 g cup** to see a start rejection from the [load budget](cad/loads.md). Select **Valve stuck open** to see what happens after power is cut.
