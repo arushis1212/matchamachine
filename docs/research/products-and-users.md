@@ -1,5 +1,7 @@
 # Existing matcha machines and what users say
 
+> Historical notes. The [evidence review](products-review.md) supersedes this first pass. Exclude unverified claims from design decisions.
+
 Research date: 2026-12-25. Source marks: **[O]** = page or document opened and the value seen there. **[S]** = seen only in a search-engine extract, page not opened (treat as unconfirmed). The two PDF manuals (Sharp TE-GS10A, Cuzen CZ01) were read as raw text, so those numbers are the most reliable here. Other [O] pages were read through a page-summarising tool; the design-critical ones were checked twice.
 
 ## Which matcha machines exist or existed, up to 2026-12-25?

@@ -1,5 +1,7 @@
 # Matcha as a powder: flow, dosing and storage
 
+> Historical notes. The [evidence review](powder-review.md) supersedes this first pass. Exclude unverified claims from design decisions.
+
 Accessed 2026-12-25. "Opened" = I read the page or PDF myself. "Snippet only" = seen in a search result, not verified on the page. Values marked "graph" were read off a chart by eye. Lines under Inferences are my own arithmetic or judgement, not source claims.
 
 ## 1. Measured physical properties of matcha

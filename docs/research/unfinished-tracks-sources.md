@@ -1,4 +1,6 @@
-# Sources opened by the unfinished research tracks
+# Archived search log
+
+See the [completed research and reviews](README.md).
 
 These three tracks were stopped on 25 December 2026 before writing anything up. These are the pages they had already
 opened successfully, in the order they opened them. Being listed here does not mean a page was useful or reliable.
@@ -173,7 +175,7 @@ opened successfully, in the order they opened them. Being listed here does not m
 - <https://www.jstage.jst.go.jp/article/jcej/51/2/51_17we004/_article/-char/en>
 - <https://www.aidic.it/cet/19/75/021.pdf>
 - <https://nagano.repo.nii.ac.jp/record/1128/files/nagano_36-02-12.pdf?download=1>
-- <https://nrjjxl1nnwb4.compat.objectstorage.ap-tokyo-1.oraclecloud.com/contents/nagano_repo_nii_ac_jp/dc/8f/bf19-5016-4f58-94c3-7db1bd7050fe/data?response-content-type=application%2Foctet-stream&response-content-disposition=attachment%3B%20filename%3Dnagano_36-02-12.pdf&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=2933d73c5ea35b566afd770d1a6af5c853196a77%2F20261225%2Fap-tokyo-1%2Fs3%2Faws4_request&X-Amz-Date=20261225T072022Z&X-Amz-Expires=60&X-Amz-SignedHeaders=host&X-Amz-Signature=cbb4740185fac790a996dc10a2715483c84c8507c48a2a7b1baa4db1fe038186>
+- Expired signed download omitted. See the persistent Nagano repository link above.
 - <https://pubmed.ncbi.nlm.nih.gov/39550972/>
 - <https://www.jstage.jst.go.jp/article/nskkk/57/7/57_7_304/_pdf/-char/en>
 - <https://rcastoragev2.blob.core.windows.net/65836a62f16d168ef5f14c5367771aae/main.PMC11261299.pdf>

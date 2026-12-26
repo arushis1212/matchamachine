@@ -1,0 +1,31 @@
+# Independent review of heating and water delivery
+
+26 December 2026. Checked the 17 sources in [the thermal study](heating-and-electrical-safety.md), including an alternate retrieval of Omega's PDF. The IEC TC61 illustration was inaccessible. This review covers published specifications and the simulation arithmetic. It cannot qualify a component, prove electrical isolation or certify the appliance.
+
+## Verdicts
+
+| Source and location | Result |
+|---|---|
+| [GST280A](https://www.meanwell.com/Upload/PDF/GST280A/GST280A-SPEC.PDF) pp. 1–2 and [GST220A](https://www.meanwell.com/Upload/PDF/GST220A/GST220A-SPEC.PDF) p. 2, 24 V columns | **Confirmed.** The larger unit lists Class I, C14, UL 62368-1, 11.67 A and 280.08 W. The smaller lists 9.2 A and 221 W. Nominal headroom over a 200 W resistor is about 80 W or 21 W. The larger supply's 24 V tolerance is ±3%. The study's +5% example is a sensitivity case. At +3% with 2.88 Ω fixed, power is 212.18 W and current is 8.58 A. Cable, connector, transients, minimum resistance and derating remain open. |
+| [300 W element](https://windandsolar.com/products/24-volt-300-watt-folded-dc-submersible-water-heating-element), specifications | **Confirmed.** Listing gives $37.99, 24 V, stainless, 8 mm diameter, 177.8 mm tube length, 100 mm fold, **211.1 mm overall**, 1-inch NPT compatibility. 12.5 A exceeds both nominal supplies. No substantiated food path or minimum immersion. |
+| [Vishay](https://www.vishay.com/docs/29131/ntcaimme3.pdf) p. 1 and [DS18B20](https://www.analog.com/media/en/technical-documentation/data-sheets/ds18b20.pdf) pp. 2–3 | **Confirmed.** 10 kΩ ±3%, 3984 K ±0.5%, preferred ≥10 mm contact and 1.5 s to 63.2% for the stated air-to-water step. DS18B20 accuracy ±0.5 °C over −10 to +85 °C, 750 ms max conversion at 12 bits. Neither figure describes the delay of an arbitrary assembled probe. |
+| [Omega](https://dk.omega.com/temperature/pdf/pt100_tolerance.pdf#page=1), Class A | **Confirmed at 80 °C.** 0.15 + 0.002 × 80 = 0.31 °C. This covers the element alone. The formula uses the magnitude of the Celsius reading. |
+| [Adafruit 1150](https://www.adafruit.com/product/1150), description and technical details | **Confirmed.** The vendor reports 0.5 m self-prime with water and lists 12 V, 200–300 mA, 0–40 °C and up to 100 mL/min. Actual included tube dimensions can vary from 2/4 mm ID/OD. The included tube is sold for testing. The ideal minimum for 80 mL is 48 s. A straight 300 mm segment at 2 mm ID contains 0.942 mL. No hot-side flow or shutoff performance established. |
+| [IEC Part 1](https://webstore.iec.ch/en/publication/61880), [liquid heaters](https://webstore.iec.ch/en/publication/70372), scope and changes f–k, [Intertek](https://cdn.intertek.com/www-intertek-com/dms-legacy/UL-1082-Rev-9-28-2017-ED-1-15-2020.pdf) §22C | **Confirmed in summary only.** DC equipment is included, with Part 2-15 addressing household liquid heaters up to 250 V including tea makers. Spillage, glass containers and handles appear in the revisions. Intertek's historical update discusses thermostats and cycling. Read the applicable editions and determine mixer coverage with a laboratory. |
+| TC61 Fig. 5b and [GlobTek](https://www.globtek.com/en/technical-articles/limited-power-sources-lps-iec62368-1-vs-ul1310-for-ac-dc-power-supplies-and-adapters), comparison lists | **Partial.** Exclude 42.4 V as a design boundary. I could not verify the figure from the original PDF. GlobTek gives 100 VA continuous for both categories, equivalent to 4.17 A at 24 V. The 200 W nominal rail exceeds this criterion. Passing a single power criterion cannot establish classification. |
+| [Sensata 3NT](https://www.sensata.com/sites/default/files/a/sensata-3nt-thermostat-datasheet.pdf) pp. 1–2 and [Omron G9EA](https://omronfs.omron.com/en_US/ecb/products/pdf/en-g9ea.pdf) pp. 1–2 | **Confirmed with restrictions.** Sensata lists 10 A at 240 VAC and a separate 1 A at 30 VDC. Automatic reset, no submersion. Exclude it from direct 8.33 A DC interruption. Omron gives 60 A at 400 VDC for the G9EA-1(-B) resistive load and 30 A at 400 VDC for the CA type. This establishes no rating for a different device. |
+| [CPSC GFCI](https://www.cpsc.gov/s3fs-public/099_0.pdf) p. 1, [SA government](https://www.sa.gov.au/topics/energy-and-environment/safe-energy-use/hot-water-safety) burn times, [Keurig recall](https://www.cpsc.gov/Recalls/2014/keurig-recalls-mini-plus-brewing-systems) incidents | **Confirmed in scope.** Ground-fault protection addresses leakage. The 60 °C tap-water guidance gives 5 s adult and 1 s child for possible third-degree burns. The recall cites about 200 escape reports including 90 burn reports. Avoid extrapolating to a safe exposure duration or tea-specific risk rate. |
+
+## Independent numerical check
+
+I recomputed the three thermal balances with simultaneous 10 ms steps, using the [header](../../sim/kettle.h) values. At ≥50 g with no flow or phase change, transfer rates in watts are 3.4 × (heater − wall), 12 × (wall − water), 0.12 × (wall − room) and 0.15 × (water − room). Each temperature increment equals net power times 0.01 divided by its heat capacity. The switch-off times, heater and wall temperatures and next-minute peaks for all four fill levels reproduce the table to the last displayed digit. At 80 g, 60 K rise, the water takes 20,092.8 J and the two solid masses add at least 4,800 J for a uniform 80 °C assembly. The 200 W ideal times are 100.464 s and 124.464 s.
+
+An additional failure test substitutes the **simulated 4 s probe** for perfect bulk-temperature feedback. After each step update the reading by (water − reading) × (1 − exp(−0.01/4)). Start everything at 20 °C. Remove the full 200 W when the reading reaches 80 °C. Track the next minute.
+
+| Water | Switch time | Bulk at switch | Peak bulk |
+|---:|---:|---:|---:|
+| 60 g | 122.69 s | 82.20 °C | 88.41 °C |
+| 80 g | 149.63 s | 81.76 °C | 86.92 °C |
+| 120 g | 203.10 s | 81.25 °C | 85.10 °C |
+
+These are predictions from uncalibrated coefficients. They disqualify a simple full-power-until-target rule **in this model**. The proposed independent protection, single-fault tests and controlled dispensing remain requirements to demonstrate. There is no verified high-current cutoff chain or validated hot path here. Keep integrated heater outputs disabled.

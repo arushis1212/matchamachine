@@ -1,5 +1,7 @@
 # Mechanical whisking: motion, speed, torque and noise
 
+> Historical notes. The [evidence review](whisk-review.md) supersedes this first pass. Exclude unverified claims from design decisions.
+
 Researched 2026-12-25. Tags after a finding: **[opened]** = I read the page or PDF myself; **[abstract]** = only the abstract or index record was readable; **[snippet]** = seen only in a search result. Items under "Inferences" are my own calculations or judgement, not published results. Some scanned PDFs were read by machine text recognition, so check a figure against the original before it goes on a drawing.
 
 ## 1. What do experiments and product tests on matcha say about speed, time, foam, clumps, large bubbles, splashing and bitterness?

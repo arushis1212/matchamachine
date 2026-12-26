@@ -1,5 +1,7 @@
 # Food contact, hygiene and cleaning
 
+> Historical notes. The [evidence review](food-review.md) supersedes this first pass. Exclude unverified claims from design decisions.
+
 Research date: 2026-12-25. Tags after each finding: **[opened]** = I read the page or PDF and saw the number there. **[snippet]** = the number came only from a search result; treat it as unconfirmed.
 
 Limits used throughout: hot water about 80 °C, dry tea powder, household use, countertop prototype.
