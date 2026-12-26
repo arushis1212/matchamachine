@@ -14,3 +14,10 @@ target_link_libraries(machine pico_stdlib hardware_watchdog hardware_sync)
 pico_enable_stdio_uart(machine 1)
 pico_enable_stdio_usb(machine 0)
 pico_add_extra_outputs(machine)
+
+# Continuous raw acquisition. No controller, simulated plant or actuator interface.
+add_executable(scales scales.cpp)
+target_link_libraries(scales pico_stdlib hardware_watchdog hardware_sync)
+pico_enable_stdio_uart(scales 1)
+pico_enable_stdio_usb(scales 0)
+pico_add_extra_outputs(scales)

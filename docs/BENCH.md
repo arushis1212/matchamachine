@@ -1,6 +1,6 @@
 # Bench verification plan
 
-**Status: unbuilt.** All numbered stages are pending. Start with document review, disconnected fit checks and independent instruments. No power or food release is implied. [Hardware review](HARDWARE.md) and [test results](RESULTS.md) identify the blocking assumptions. The supplied Pico target has no actuator drivers.
+**Status: unbuilt.** All numbered stages are pending. Start with document review, disconnected fit checks and independent instruments. No power or food release is implied. [Hardware review](HARDWARE.md) and [test results](RESULTS.md) identify the blocking assumptions. Neither Pico target has actuator drivers. The [raw logger](../firmware/pico/README.md) can record all three converter outputs separately from the simulated brew. Preserve the original counts and calibration records.
 
 ## Records and stopping rules
 

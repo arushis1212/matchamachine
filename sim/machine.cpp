@@ -36,7 +36,7 @@ matcha::Inputs observe(Machine& m) {
     m.scaleOffsetG = m.settings.doseDriftG * std::min(1.0, (m.ms - m.control.entered) / 4000.0);
   }
   if (f == Failure::Spill && stage == Stage::Lower && m.liftMm < 60) { m.spilledG = m.deliveredG; }
-  const double cup = m.cupPresent ? 300 + m.powderG + m.deliveredG - m.spilledG + m.scaleOffsetG : 0;
+  const double cup = m.cupPresent ? m.settings.emptyCupG + m.powderG + m.deliveredG - m.spilledG + m.scaleOffsetG : 0;
   m.cupScale = matcha::updateScale(m.cupScale,
       {rail ? 0x7fffff : counts(cup + jitter(m)), fresh && !lost, m.ms}, {});
   m.tankScale = matcha::updateScale(m.tankScale, {counts(m.kettle.waterG + jitter(m)), fresh, m.ms}, {});
@@ -45,7 +45,7 @@ matcha::Inputs observe(Machine& m) {
   const double dryNoise = (static_cast<double>(m.drySeed >> 8) / 8388608.0 - 1) * m.settings.noiseG;
   const double shift = stage < Stage::Dose ? 0 : stage == Stage::Dose ?
       std::min(1.0, (m.ms - m.control.entered) / 4000.0) : 1.0;
-  const double cassette = 450 + m.chargeG + m.settings.cassetteDriftG * shift;
+  const double cassette = m.settings.emptyCassetteG + m.chargeG + m.settings.cassetteDriftG * shift;
   const bool dryLost = f == Failure::DryScaleLost && stage >= Stage::Dose;
   m.dryScale = matcha::updateScale(m.dryScale, {counts(cassette + dryNoise), fresh && !dryLost, m.ms}, {});
   const auto water = probe((f == Failure::Detached ? m.settings.roomC : m.kettle.probeC)

@@ -17,6 +17,7 @@ struct Settings {
   double valveCloseS = 0, doseDriftG = 0; // stress cases, separate from nominal sensor noise
   bool cold = false;
   double cassetteDriftG = 0, streamBiasC = 0;
+  double emptyCupG = 300, emptyCassetteG = 450;  // physical inputs, separate from admission limits
   KettleParams thermal{};
 };
 struct Machine {

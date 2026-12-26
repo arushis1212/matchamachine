@@ -22,6 +22,8 @@ The origin is directly below the cup centre on the bottom of the chassis. +X is 
 
 The third cell sits under the complete dry-side deck, including hopper, screw, motor, screen, shutter actuator and blade. The rear pillar ends at Z128, carrying the new lower deck. The upper deck starts at Z146 and contacts the lower structure only through the cell and its opposed pads. Compare its settled mass loss with the cup's settled gain after closure. If powder leaves the cassette but misses the cup, these quantities can disagree. Material retained inside the weighed path, scale drift and correlated vibration can still conceal an error. Route every moving cable with a strain-relieved service loop. A rigid reaction link or external gate drive would invalidate the loss reading.
 
+See the [supported load budget](loads.md) before using any tare assumptions.
+
 All three cell positions use the 47 × 12 × 6 envelope from [TAL221, dimensions drawing](https://cdn.sparkfun.com/assets/9/9/a/f/3/TAL221.pdf). The 1 kg rating includes all attached hardware, tubing loads and dynamic reactions. The model omits the holes, overload stops, thermal breaks and wiring. Match pads and fasteners to the purchased part. Weigh the complete fixture before setting firmware thresholds. Validate off-axis moment, temperature at each cell and drift. See [powder review](../docs/research/powder-review.md).
 
 ## What the solids represent
@@ -77,6 +79,7 @@ From this directory with Python 3.12, install the dependencies into an isolated 
 python -m pip install -r requirements.txt
 python machine.py
 python check.py
+python load_budget.py --check
 python render.py
 ```
 

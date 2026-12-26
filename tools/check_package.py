@@ -23,7 +23,8 @@ def records(filename):
 def verify():
     if not __debug__:
         raise RuntimeError("Run without -O to enable checks")
-    docs = list((ROOT / "docs").rglob("*.md")) + list(ROOT.glob("*.md")) + [ROOT / "cad/README.md"]
+    docs = list((ROOT / "docs").rglob("*.md")) + list(ROOT.glob("*.md")) + list((ROOT / "cad").glob("*.md"))
+    docs.extend((ROOT / "firmware").rglob("README.md"))
     docs.extend((ROOT / "tools").rglob("README.md"))
     checked = 0
     for path in docs:
@@ -55,6 +56,7 @@ def verify():
     assert root.tag == "{http://www.w3.org/2000/svg}svg"
     cases = records("scenarios.csv")
     assert len(cases) == 32 and sum(r["stage"] == "Fault" for r in cases) == 29
+    assert all(r["isolated"] == "1" and float(r["heater_duty"]) == 0 for r in cases)
     assert len({r["scenario"] for r in cases}) == len(cases)
     assert all(r["fault"] and (r["fault"] == "None") == (r["stage"] == "Done") for r in cases)
     assert {r["scenario"] for r in cases if r["goals_met"] == "true"} == {"Normal cycle", "Chilled water"}

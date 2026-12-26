@@ -10,7 +10,8 @@ const scenarios = ['Normal cycle','Guard open','Cup absent','Cup lifted during p
  'Powder misses cup','Dry scale disconnected','Outlet probe lost'];
 const columns = ['ms','stage','fault','powder_g','delivered_g','kettle_g','water_C','wall_C',
  'lagged_C','heater_J','rpm','lift_mm','stream_min_C','stream_max_C','stream_mean_C','peak_wall_C',
- 'cup_dose_g','cassette_loss_g','element_C','diverted_g'];
+ 'cup_dose_g','cassette_loss_g','element_C','diverted_g',
+ 'cup_reading_g','cassette_reading_g','heater_duty','spilled_g','missed_cup_g','isolated'];
 
 function simulate(api, scenario = 0, inlet = 20, watts = 200, feed = 0.48, bias = 0, loss = 1, setup = 0, cold = false) {
   if (!api.begin(scenario, inlet, watts, feed, bias, loss, setup, Number(cold))) throw new Error('Parameter out of range');
@@ -36,4 +37,12 @@ function simulate(api, scenario = 0, inlet = 20, watts = 200, feed = 0.48, bias 
 function csvRow(row) {
   return row.map((value,i) => i===1 ? stages[value] : i===2 ? trips[value] :
     value === null ? '' : +value.toFixed(4)).join(',');
+}
+
+// Include the settings with every row so a clipped trace remains interpretable.
+const metadata=['recipe','scenario_id','setup_id','inlet_C','power_W','feed_g_s','probe_bias_C','line_shift_C'];
+function traceCsv(run, values) {
+  if (values.length !== metadata.length) throw new Error('Missing settings');
+  const suffix=values.join(',');
+  return [[...columns,...metadata].join(','), ...run.frames.map(row=>csvRow(row)+','+suffix)].join('\n');
 }

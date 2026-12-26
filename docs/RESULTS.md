@@ -41,6 +41,14 @@ The control cycle takes **4 min 25.68 s**. The operator's preparation, cleanup a
 
 The last row scales the reference conductance by π × 60 × 11 / 11700, using nominal contact areas in mm². It assumes unchanged thickness and conductivity and ignores spreading, voids and local hot spots. A spreader could change the value substantially. A wall sensor alone can miss a hot element. At 140 W the area-scaled case also trips. **Do not lengthen the timeout to make the run pass.** Select a documented heater and spreader as a system with independent protection on the actual hot spot. If the supplier cannot support this application, use an independently qualified water module and rerun the tests.
 
+## Fixture checks
+
+[CAD volume estimates](../cad/loads.md) use stated density ranges and exclude unknown components. At 207.7–236.7 g the cup and grips alone cannot meet the 295–305 g start window. The separate carrier and fittings would need to account for 63.3–92.3 g to reach 300 g. The modeled dry assembly contributes 512.2–536.5 g before drives, already more than the original 450 g assumption. The 1 kg cell rating includes all supported loads even when tared.
+
+[Tests](../tests/faults/metrology_test.cpp) reject three underweight cup cases and both 795 and 900 g empty cassettes with 6 g of powder. An illustrative 700 g cassette passes the start check and the delivery goals under the reference assumptions. In the [viewer](simulator.html), the corresponding 222 g cup, 900 g cassette and 700 g cassette setups also include the heavier CAD shell. Other CAD presets change thermal assumptions and retain the reference fixtures. No setup claims to reproduce an assembled machine.
+
+The browser export adds recipe, scenario, setup, inlet, heater rating, feed rate, probe bias and line shift to every sample. The graph shows the element separately from the wall. Cup and cassette readings are filtered indications. They can be stale on sensor failure. The trace samples at most 250 ms apart and at stage changes. Peaks between samples can be higher. The study runners instead examine each 10 ms model tick.
+
 ## Metering limits
 
 An individual +0.15 g cup shift gives 1.826 g tea and a −0.15 g shift gives 2.140 g. The cassette comparison rejects both before adding water. **Coordinated errors remain undetected.** A cup shift of +0.15 g and cassette shift of −0.15 g give 1.979 g indicated cup gain and 1.974 g indicated cassette loss while only 1.826 g lands. Select the weighing assembly by independent calibration on a loaded warm fixture. A lower-drift sensor or a separate small weigh cup may be necessary.

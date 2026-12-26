@@ -24,6 +24,18 @@ Run `scale` after stage 2. Run `all` after approved stage 4 work. The latter alw
 
 Keep the generated key fields, headers, order and row counts intact. Enter UTF-8 CSV with decimal points, a leading digit, up to six digits on either side and no units in numeric cells. A blank differs from a measured zero. Record actual fixture temperature on every row. Use `ok`, `fail` or `jam` for status. Record every attempt including any jam. Never replace a failed shot with a later success. If a failure stops a series, retain the partial files and trace. Do not invent remaining observations. Start a new reviewed series after changes.
 
+### Stage 2 raw capture
+
+For the proposed 80 SPS setup, check a full, unedited [Pico logger](../../firmware/pico/README.md) capture with
+
+```sh
+python3 tools/metrology/capture.py /private/path/raw.csv
+```
+
+Record before reset and include extra time on both sides of the five-minute hold. The screen requires at least 300 seconds of common coverage from all three channels. It rejects unexpected headers, discontinuous per-channel sequence numbers, timer reversal, missing or saturated counts, reported faults and invalid record shapes. It reports first and last timestamps, sample counts, largest gap and average rate. A nonzero exit means hold. No samples are replaced.
+
+The proposed timing screen uses mean rates of 72–88 SPS and individual gaps of 6.25–18.75 ms around the nominal 12.5 ms period. These are project screening choices, not converter specifications. The logger can diagnose slower boards but a 10 SPS trace fails this particular screen. Passing cannot prove that every conversion was captured, the load was stable or gross grams were measured accurately. Document the exact hold interval, calibration and independent uncertainty separately.
+
 ### Stage 2 · scales.csv
 
 The **564 observations** cover cold and warmed dummy fixtures, three independent reseatings at every position, both directions and two five-minute holds per cell and temperature. Positions and repeats are proposed sampling choices. Keep the drive unpowered. Preserve each cell's first cold loaded zero through every repeat, warm measurement and hold. Never re-tare between positions. Keep the original warm-up trace and time stamps in the linked trace record.

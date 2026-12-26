@@ -2,7 +2,7 @@
 
 [Design](DESIGN.md) · [Costed parts list](bom.csv) · [Functional diagram](wiring.svg) · [Thermal evidence](research/thermal-review.md) · [Sensor review](research/firmware-review.md)
 
-**Simulation and design review only. Keep all actuator connectors absent.** The [Pico image](../firmware/pico/) uses UART0 TX and attempts two signed samples from each of three HX711s. Its brew uses a simulated machine, irrespective of those readings. It implements no power control, continuous sensor acquisition, motion control, interlocks or guard release. No board, wiring harness, protective device, food path or heated assembly has been released for construction.
+**Simulation and design review only. Keep all actuator connectors absent.** The [Pico brew diagnostic](../firmware/pico/README.md) uses UART0 TX and attempts two signed samples from each of three HX711s. Its brew uses a simulated machine, irrespective of those readings. It implements no power control, continuous sensor acquisition, motion control, interlocks or guard release. A separate scales.bin logger streams raw converter counts, without a controller or simulated plant. No board, wiring harness, protective device, food path or heated assembly has been released for construction.
 
 ![Power distribution, hardwired protection, Pico interfaces and actuator groups](wiring.svg)
 
@@ -99,6 +99,8 @@ The [controller input contract](../firmware/core/brew.h) needs a future physical
 ## Qualification by subsystem
 
 **Three balances.** Cup LC1, kettle LC2 and cassette LC3 each provisionally use the [1 kg TAL221](https://cdn.sparkfun.com/assets/9/9/a/f/3/TAL221.pdf). Keep actual supported mass including fixtures below capacity. Provide mechanical overload stops, thermal isolation and flexible strain-relieved connections. The operating range ends at 40 °C. A 5 °C rise permits 0.5 g zero shift, and rated repeatability alone is ±0.5 g. Both exceed the 0.10 g powder goal. Reject or replace the cell if independent repeatability and thermal-cycle tests fail. Never zero away drift mid-dose. Confirm the entire dry mechanism including the actuator and lead forces lies within the 50–800 g tare window. Include removable grips in the cup tare. Calibrate a known empty platform, verify the nominal 300 ±5 g cup assembly and independently establish the cold, empty kettle tare. A full vessel cannot be detected reliably if automatically tared on boot.
+
+The [load budget](../cad/loads.md) flags a second problem before accuracy testing. The bare assembly in the CAD estimate is too light for the modeled cup check and the dry mechanism already exceeds the assumed 450 g before adding drives. Weigh the actual removable carrier and complete cassette. Do not widen the admission window or add ballast to make a simulated tare agree. Any change to the calibrated nominal needs new wrong-cup and capacity tests.
 
 Check each [HX711](https://cdn.sparkfun.com/datasheets/Sensors/ForceFlex/hx711_english.pdf) board revision. Use 3.3 V digital supply, a documented bridge supply and measured excitation. Verify RATE high and effective sample cadence on all three modules. Channel A gain 128 takes 25 pulses. Allow converter settling after reset and fresh samples for the 32-reading window, nominally 0.4 s at 80 SPS. With assumed 3.3 V bridge excitation, 1 mV/V sensitivity gives 3.3 µV/g. The quoted 90 nV RMS at 80 SPS corresponds to 0.027 g RMS before mechanical and thermal errors. Verify supply, gain, density of samples and dead-time in hardware.
 

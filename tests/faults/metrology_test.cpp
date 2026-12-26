@@ -166,3 +166,26 @@ TEST_CASE("another biased instrument can conceal poor stream delivery") {
   CHECK(m.control.stage == matcha::Stage::Done);
   CHECK(m.maximumStreamC < 78);
 }
+
+TEST_CASE("admission uses indicated fixture mass before any dose or tare") {
+  for (double cup : {207.7, 222.0, 236.7}) {
+    sim::Settings s{};
+    s.emptyCupG = cup;
+    auto m = run(s);
+    CHECK(m.control.fault == matcha::Fault::Cup);
+    CHECK(m.dispensedG == 0);
+    CHECK(m.supplyG == 120);
+  }
+  for (double dry : {700.0, 795.0, 900.0}) {
+    sim::Settings s{};
+    s.emptyCassetteG = dry;
+    auto m = run(s);
+    if (dry == 700) {
+      CHECK(m.control.stage == matcha::Stage::Done);
+      CHECK(m.control.cassetteTare == doctest::Approx(706).epsilon(0.0001));
+    } else {
+      CHECK(m.control.fault == matcha::Fault::MassMismatch);
+      CHECK(m.dispensedG == 0);
+    }
+  }
+}
