@@ -25,6 +25,11 @@ for (const [name,params] of [['High line loss',[20,200,0.48,0,6]],['Biased senso
   assert.equal(r.meets,false);
   results.push([name,r.end,r.meets,csvRow(r.last)].join(','));
 }
+for (const setup of [1,2,3,4]) {
+  const r = simulate(api,0,20,200,0.48,0,1,setup);
+  assert.equal(r.meets, setup===1);
+  assert.equal(r.last[1], setup===2 ? 16 : 15);
+}
 write('docs/scenarios.csv',results.join('\n')+'\n');
 const html = read('web/view.html','utf8').replace('/*MODEL*/',()=>model).replace('/*WASM*/',bytes.toString('base64'));
 write('docs/simulator.html',html);

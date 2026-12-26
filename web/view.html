@@ -27,6 +27,13 @@ footer{font-size:13px;margin-top:18px;max-width:85ch}#reset{margin-top:20px}
 <h1>One bowl, step by step</h1>
 <div class="layout"><aside>
 <div><div class="tag">Test condition</div><select aria-label="Test condition" id="scenario"></select></div>
+<div><label for="setup" class="tag">Vessel and scale</label><select id="setup">
+<option value="0">90 g reference shell</option>
+<option value="1">238 g CAD shell</option>
+<option value="2">CAD · narrow bond</option>
+<option value="3">CAD · +0.15 g drift</option>
+<option value="4">CAD · −0.15 g drift</option>
+</select></div>
 <div><label for="inlet">Inlet <output id="a"></output></label><input id="inlet" type="range" min="5" max="35" value="20"></div>
 <div><label for="power">Heater <output id="b"></output></label><input id="power" type="range" min="140" max="220" step="5" value="200"></div>
 <div><label for="feed">Feed <output id="c"></output></label><input id="feed" type="range" min=".1" max="1" step=".01" value=".48"></div>
@@ -73,7 +80,7 @@ function refresh(){
     $('abcde'[i]).textContent=$(id).value+[' °C',' W',' g/s',' °C',' °C'][i];
     return +$(id).value;
   });
-  run=simulate(api,+$('scenario').value,...params);
+  run=simulate(api,+$('scenario').value,...params,+$("setup").value);
   const fault=run.last[2];
   $('result').className=run.meets?'':'bad';
   $('result').textContent=fault?'Stopped at '+(run.end/1000).toFixed(2)+' s · '+trips[fault]+' fault. Commands withdrawn.':run.meets?'Completed · Dose, water mass and stream temperature within targets.':'Completed · At least one delivery target missed.';
@@ -98,9 +105,9 @@ function refresh(){
   });
   $('time').max=run.frames.length-1;$('time').value=$('time').max;paint();
 }
-for(const id of ['scenario',...settings])$(id).oninput=refresh;
+for(const id of ['scenario','setup',...settings])$(id).oninput=refresh;
 $('time').oninput=()=>{pause();paint()};
-$('reset').onclick=()=>{for(const id of settings)$(id).value=$(id).defaultValue;$('scenario').value=0;refresh()};
+$('reset').onclick=()=>{for(const id of settings)$(id).value=$(id).defaultValue;$('scenario').value=0;$('setup').value=0;refresh()};
 $('play').onclick=()=>{
   if(timer){pause();return}
   if($('time').value===$('time').max)$('time').value=0;

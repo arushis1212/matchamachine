@@ -1,0 +1,1 @@
+trial_id,build_id,firmware_commit,series,condition,lot,method,room_C,RH_pct,tea_g,water_g,stream_min_C,stream_max_C,cup_C,elapsed_s,peak_wall_C,peak_element_C,cell_C,whisk_rpm,foam_90s_ml,foam_600s_ml,lumps_30s,spill_g,fault,uncertainty_record,trace_ref,notes

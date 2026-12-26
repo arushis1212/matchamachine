@@ -11,8 +11,8 @@ std::array<double, 16> values{};
 
 extern "C" {
 __attribute__((export_name("begin")))
-int begin(int failure, double inlet, double watts, double rate, double bias, double loss) {
-  if (failure < 0 || failure > static_cast<int>(sim::Failure::HeaterWeak) ||
+int begin(int failure, double inlet, double watts, double rate, double bias, double loss, int setup) {
+  if (setup < 0 || setup > 4 || failure < 0 || failure > static_cast<int>(sim::Failure::Spill) ||
       !(inlet >= 5 && inlet <= 35 && watts >= 140 && watts <= 220 &&
         rate >= 0.1 && rate <= 1 && bias >= -5 && bias <= 5 && loss >= 0 && loss <= 10)) {
     return 0;
@@ -23,6 +23,10 @@ int begin(int failure, double inlet, double watts, double rate, double bias, dou
   s.powderGps = rate;
   s.probeBiasC = bias;
   s.lineLossC = loss;
+  if (setup > 0) { s.thermal.wallJPerK = 119; }
+  if (setup == 2) { s.thermal.heaterToWallWPerK = 3.4 * 3.14159265 * 60 * 11 / 11700; }
+  if (setup == 3) { s.doseDriftG = 0.15; }
+  if (setup == 4) { s.doseDriftG = -0.15; }
   machine = sim::create(s);
   machine.failure = static_cast<sim::Failure>(failure);
   return 1;

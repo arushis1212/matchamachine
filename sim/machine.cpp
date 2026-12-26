@@ -31,7 +31,12 @@ matcha::Inputs observe(Machine& m) {
   const bool lost = f == Failure::ScaleLost && stage == Stage::Dose;
   const bool rail = f == Failure::ScaleRail && stage == Stage::Fill;
   const auto counts = [](double g) { return static_cast<std::int32_t>(84000 + std::lround(2000 * g)); };
-  const double cup = m.cupPresent ? 300 + m.powderG + m.deliveredG : 0;
+  if (stage == Stage::Dose) {
+    // A shift in indicated mass over the first four seconds, retained until power-off.
+    m.scaleOffsetG = m.settings.doseDriftG * std::min(1.0, (m.ms - m.control.entered) / 4000.0);
+  }
+  if (f == Failure::Spill && stage == Stage::Lower && m.liftMm < 60) { m.spilledG = m.deliveredG; }
+  const double cup = m.cupPresent ? 300 + m.powderG + m.deliveredG - m.spilledG + m.scaleOffsetG : 0;
   m.cupScale = matcha::updateScale(m.cupScale,
       {rail ? 0x7fffff : counts(cup + jitter(m)), fresh && !lost, m.ms}, {});
   m.tankScale = matcha::updateScale(m.tankScale, {counts(m.kettle.waterG + jitter(m)), fresh, m.ms}, {});
@@ -41,8 +46,8 @@ matcha::Inputs observe(Machine& m) {
   matcha::Inputs i{};
   i.ms = m.ms;
   i.start = m.ms == 0;
-  i.chainOk = !m.isolated && f != Failure::Guard && !(f == Failure::Leak && pouring) &&
-              !(f == Failure::Stop && stage == Stage::Whisk);
+  i.chainOk = !m.isolated && f != Failure::Guard && !(f == Failure::Leak && pouring && m.deliveredG > 5) &&
+              !(f == Failure::Stop && stage == Stage::Whisk && m.rpm > 1500);
   i.cupPresent = m.cupPresent;
   i.scalesOk = m.cupScale.health == matcha::ScaleHealth::Ok &&
                m.tankScale.health == matcha::ScaleHealth::Ok &&
@@ -52,7 +57,7 @@ matcha::Inputs observe(Machine& m) {
   i.closedDry = m.dryClosed;
   i.closedHot = m.hotClosed;
   i.levelOk = m.kettle.waterG >= 60;
-  i.heating = !m.isolated && (m.control.out.heat > 0 || (f == Failure::StuckOn && m.kettle.heatInJ > 1000));
+  i.heating = m.appliedDuty > 0;
   i.top = m.liftMm >= 70;
   i.bottom = m.liftMm <= 0;
   i.cupG = m.cupScale.quickG;
@@ -78,12 +83,27 @@ void tick(Machine& m) {
   const auto& o = m.control.out;
   const auto f = m.failure;
   const auto& s = m.settings;
+  double duty = static_cast<double>(o.heat);
+  if (f == Failure::NoHeat) { duty = 0; }
+  if (f == Failure::HeaterWeak) { duty *= 0.35; }
+  if (f == Failure::StuckOn && m.kettle.heatInJ > 1000) { duty = 1; }
   // Idealized independent disconnect. This assumes the protective circuit actually opens.
   if (!in.chainOk || !in.cupPresent || m.control.stage == Stage::Fault ||
-      m.kettle.wallC > 110 || (o.heat > 0 && !in.levelOk)) { m.isolated = true; }
+      m.control.stage == Stage::Done ||
+      m.kettle.wallC > 110 || (duty > 0 && !in.levelOk)) { m.isolated = true; }
   const bool enabled = !m.isolated;
   m.dryClosed = !(enabled && o.shutter) && !(f == Failure::ShutterOpen && !m.dryClosed);
-  m.hotClosed = !(enabled && o.valve) && !(f == Failure::ValveOpen && !m.hotClosed);
+  double openTime = DT;
+  if (enabled && o.valve) {
+    m.hotClosed = false;
+    m.closingS = s.valveCloseS;
+  } else if (f != Failure::ValveOpen) {
+    openTime = std::min(m.closingS, DT);
+    m.closingS -= openTime;
+    m.hotClosed = m.closingS <= 1e-9;
+  } else if (m.hotClosed) {
+    openTime = 0;
+  }
   const double rate = f == Failure::Bridge ? 0 : s.powderGps * static_cast<double>(o.auger);
   m.pendingG += enabled && !m.dryClosed ? rate * DT : 0;
   if (f == Failure::RunOn && m.control.stage == Stage::VerifyDose) { m.pendingG += DT; }
@@ -93,7 +113,7 @@ void tick(Machine& m) {
 
   const double fill = enabled && o.pump && f != Failure::EmptyTank ? std::min(s.pumpGps * DT, m.supplyG) : 0;
   m.supplyG -= fill;
-  const double drain = !m.hotClosed && f != Failure::Blocked ? std::min(s.valveGps * DT, m.kettle.waterG) : 0;
+  const double drain = f != Failure::Blocked ? std::min(s.valveGps * openTime, m.kettle.waterG) : 0;
   if (drain > 0 && m.cupPresent) {
     const double stream = m.kettle.waterC - s.lineLossC;
     m.streamHeat += drain * stream;
@@ -102,11 +122,8 @@ void tick(Machine& m) {
     m.maximumStreamC = std::max(m.maximumStreamC, stream);
   }
   const bool dry = f == Failure::Dry && m.control.stage == Stage::Heat && m.kettle.heatInJ > 1000;
-  double duty = static_cast<double>(o.heat);
-  if (f == Failure::NoHeat) { duty = 0; }
-  if (f == Failure::HeaterWeak) { duty *= 0.35; }
-  if (f == Failure::StuckOn && m.kettle.heatInJ > 1000) { duty = 1; }
-  m.kettle = stepKettle(m.kettle, {enabled ? duty : 0, fill / DT, s.inletC,
+  m.appliedDuty = enabled ? duty : 0;
+  m.kettle = stepKettle(m.kettle, {m.appliedDuty, fill / DT, s.inletC,
                         dry ? m.kettle.waterG / DT : drain / DT, s.roomC}, s.thermal, DT);
   m.peakWallC = std::max(m.peakWallC, m.kettle.wallC);
   m.peakWaterC = std::max(m.peakWaterC, m.kettle.waterC);

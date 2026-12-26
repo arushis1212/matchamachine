@@ -41,7 +41,9 @@ Control stepBrew(const Control& before, const Inputs& i) {
   if (!i.cupPresent) { return trip(c, Fault::Cup); }
   if (!i.probesOk || invalid(i)) { return trip(c, Fault::Sensor); }
   if (i.waterC > 88 || i.wallC > 105) { return trip(c, Fault::Temperature); }
-  if (i.heating && before.out.heat <= 0) { return trip(c, Fault::Heater); }
+  // Integrate the command that was held during the elapsed interval.
+  c.energyJ += before.out.heat * 0.2F * static_cast<float>(dt);
+  if (i.heating != (before.out.heat > 0)) { return trip(c, Fault::Heater); }
   if (i.top && i.bottom) { return trip(c, Fault::Lift); }
   if (c.stage < Stage::Lower && !i.top) { return trip(c, Fault::Lift); }
   if (c.stage >= Stage::Wet && c.stage <= Stage::SpinDown && !i.bottom) { return trip(c, Fault::Lift); }
@@ -73,6 +75,11 @@ Control stepBrew(const Control& before, const Inputs& i) {
   if ((c.stage == Stage::Heat || c.stage == Stage::Coast) &&
       (!i.levelOk || std::fabs(i.kettleG - c.filledG) > 1)) { return trip(c, Fault::Dry); }
   const float water = net - c.dose;
+  // Gross spill check after verification. Allow for immersed tool forces during mixing.
+  if (c.stage >= Stage::Lower &&
+      (std::fabs(water - c.pouredG) > 12 || std::fabs(c.filledG - i.kettleG - c.pouredG) > 2)) {
+    return trip(c, Fault::Delivery);
+  }
   switch (c.stage) {
     case Stage::Dose:
       if (age > 15000 || (age > 2000 && net < 0.1F) || net > 2.1F) { return trip(c, Fault::Powder); }
@@ -109,7 +116,7 @@ Control stepBrew(const Control& before, const Inputs& i) {
       if (i.waterC >= 79.7F) { go(Stage::Coast); }
       else {
         c.out.heat = std::clamp((82.0F - i.waterC) / 18.0F, 0.15F, 1.0F);
-        c.energyJ += c.out.heat * 0.2F * static_cast<float>(dt);
+        if (c.energyJ + 10 * c.out.heat > 40000) { return trip(c, Fault::Heater); }
       }
       break;
     case Stage::Coast:

@@ -6,12 +6,12 @@ const trips = ['None','Interlock','Cup','Sensor','Time','Powder','Shutter','Supp
 const scenarios = ['Normal cycle','Guard open','Cup absent','Cup lifted during pour','Leak during pour',
  'Empty reservoir','Powder bridge','Powder run-on','Shutter jam','Heater stuck on','Heater disconnected',
  'Open probe','Shorted probe','Detached probe','Scale disconnected','Vessel runs dry','Blocked valve',
- 'Valve stuck open','Lift jam','Whisk stall','Whisk overspeed','Emergency stop','Scale saturated','Weak heater'];
+ 'Valve stuck open','Lift jam','Whisk stall','Whisk overspeed','Emergency stop','Scale saturated','Weak heater','Spill before mixing'];
 const columns = ['ms','stage','fault','powder_g','delivered_g','kettle_g','water_C','wall_C',
  'lagged_C','heater_J','rpm','lift_mm','stream_min_C','stream_max_C','stream_mean_C','peak_wall_C'];
 
-function simulate(api, scenario = 0, inlet = 20, watts = 200, feed = 0.48, bias = 0, loss = 1) {
-  if (!api.begin(scenario, inlet, watts, feed, bias, loss)) throw new Error('Parameter out of range');
+function simulate(api, scenario = 0, inlet = 20, watts = 200, feed = 0.48, bias = 0, loss = 1, setup = 0) {
+  if (!api.begin(scenario, inlet, watts, feed, bias, loss, setup)) throw new Error('Parameter out of range');
   const frames = [];
   let end = 0;
   while (true) {
