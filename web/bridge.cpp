@@ -1,0 +1,43 @@
+// A small read-only observation buffer for the browser and reproducible study runner.
+#include "machine.h"
+
+#include <array>
+#include <cmath>
+
+namespace {
+sim::Machine machine{};
+std::array<double, 16> values{};
+}
+
+extern "C" {
+__attribute__((export_name("begin")))
+int begin(int failure, double inlet, double watts, double rate, double bias, double loss) {
+  if (failure < 0 || failure > static_cast<int>(sim::Failure::HeaterWeak) ||
+      !(inlet >= 5 && inlet <= 35 && watts >= 140 && watts <= 220 &&
+        rate >= 0.1 && rate <= 1 && bias >= -5 && bias <= 5 && loss >= 0 && loss <= 10)) {
+    return 0;
+  }
+  sim::Settings s{};
+  s.inletC = inlet;
+  s.thermal.heaterWatts = watts;
+  s.powderGps = rate;
+  s.probeBiasC = bias;
+  s.lineLossC = loss;
+  machine = sim::create(s);
+  machine.failure = static_cast<sim::Failure>(failure);
+  return 1;
+}
+
+__attribute__((export_name("advance")))
+const double* advance(int count) {
+  auto& m = machine;
+  const auto initial = m.control.stage;
+  for (int n = 0; n < count && n < 100 && initial == m.control.stage; ++n) { sim::tick(m); }
+  values = {static_cast<double>(m.ms), static_cast<double>(m.control.stage),
+            static_cast<double>(m.control.fault), m.powderG, m.deliveredG, m.kettle.waterG,
+            m.kettle.waterC, m.kettle.wallC, m.kettle.probeC + m.settings.probeBiasC,
+            m.kettle.heatInJ, m.rpm, m.liftMm, m.minimumStreamC, m.maximumStreamC,
+            m.deliveredG > 0 ? m.streamHeat / m.deliveredG : 0, m.peakWallC};
+  return values.data();
+}
+}

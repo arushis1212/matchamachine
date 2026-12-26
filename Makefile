@@ -32,3 +32,11 @@ $(BUILD)/test/%.o: %.cpp $(HEADERS)
 
 clean:
 	rm -rf $(BUILD)
+
+# In matcha-build. Generate a self-contained script so the demo also works via file://.
+.PHONY: wasm
+wasm: build/machine.wasm
+build/machine.wasm: web/bridge.cpp $(CORE_SRC) $(SIM_SRC) $(HEADERS)
+	@mkdir -p build
+	clang++ --target=wasm32-wasi -O2 -std=c++17 -mexec-model=reactor -fno-exceptions -fno-rtti \
+	  -Ifirmware -Isim web/bridge.cpp $(CORE_SRC) $(SIM_SRC) -o $@
